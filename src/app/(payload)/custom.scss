@@ -1,3 +1,7 @@
+
+/* src/app/(payload)/custom.scss */
+
+/* Keep Payload's visually-hidden utility */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -8,3 +12,150 @@
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* =========================================
+   LIGHT THEME — Warm minimal
+========================================= */
+
+html[data-theme='light'] {
+  --theme-bg: #faf7f2;
+
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #faf7f2;
+  --theme-elevation-100: #f1eae0;
+  --theme-elevation-150: #e9dfd3;
+  --theme-elevation-200: #e2d7ca;
+  --theme-elevation-300: #d3c3b1;
+  --theme-elevation-400: #b9a48e;
+  --theme-elevation-500: #9b8066;
+
+  --theme-text: #30271f;
+}
+
+/* =========================================
+   DARK THEME — Warm dark
+========================================= */
+
+html[data-theme='dark'] {
+  --theme-bg: #14110f;
+
+  --theme-elevation-0: #1a1714;
+  --theme-elevation-50: #211d19;
+  --theme-elevation-100: #29231e;
+  --theme-elevation-150: #332b24;
+  --theme-elevation-200: #3b322a;
+  --theme-elevation-300: #514438;
+  --theme-elevation-400: #77624d;
+  --theme-elevation-500: #9b8066;
+
+  --theme-text: #f1e8df;
+}
+
+/* =========================================
+   DASHBOARD BACKGROUND
+========================================= */
+
+.dashboard {
+  background-color: var(--theme-bg) !important;
+}
+
+/* =========================================
+   DASHBOARD CARDS
+========================================= */
+
+.dashboard .card {
+  background-color: var(--theme-elevation-50) !important;
+  border-color: var(--theme-elevation-200) !important;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard .card:hover {
+  border-color: #a18465 !important;
+}
+
+/* =========================================
+   PRIMARY BUTTONS
+   Save, Create, Publish, etc.
+========================================= */
+
+.btn--style-primary {
+  --bg-color: #1c9b1c;
+  --hover-bg: #806044;
+  --color: #ffffff;
+
+  border-radius: 6px !important;
+  transition: all 0.2s ease;
+}
+
+html[data-theme='dark'] .btn--style-primary {
+  --bg-color: #22c03c;
+  --hover-bg: #c09b79;
+  --color: #17120e;
+}
+
+/* =========================================
+   SECONDARY BUTTONS
+========================================= */
+
+.btn--style-secondary {
+  --color: #57d332;
+  --btn-border: #9b7553;
+  --hover-color: #806044;
+  --hover-btn-border: #806044;
+
+  border-radius: 6px !important;
+}
+
+/* Dark theme secondary buttons */
+
+html[data-theme='dark'] .btn--style-secondary {
+  --color: #36b440;
+  --btn-border: #60bb4e;
+  --hover-color: #e0bd96;
+  --hover-btn-border: #c4a27c;
+}
+
+/* =========================================
+   GENERAL BUTTON SHAPE
+========================================= */
+
+.btn {
+  border-radius: 6px;
+}
+
+
+/* =========================================
+   DASHBOARD CARDS — GREEN THEME
+========================================= */
+
+/* Dark theme text */
+html[data-theme='dark'] {
+  --theme-text: #ffffff;
+}
+
+/* Card backgrounds and borders */
+html[data-theme='dark'] .dashboard .card {
+  background-color: #1c3525 !important;
+  border: 1px solid #426b4d !important;
+  color: #ffffff !important;
+}
+
+/* Card text */
+html[data-theme='dark'] .dashboard .card,
+html[data-theme='dark'] .dashboard .card * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Card hover */
+html[data-theme='dark'] .dashboard .card:hover {
+  background-color: #274a32 !important;
+  border-color: #65a477 !important;
+}
+
+/* Dashboard links should retain readable text */
+html[data-theme='dark'] .dashboard a {
+  color: #ffffff !important;
+}
+

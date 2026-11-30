@@ -19,7 +19,8 @@
     "stripe-webhooks": "stripe listen --forward-to localhost:3000/api/payments/stripe/webhooks",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "test:db": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" vitest run --config ./vitest.db.config.mts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.92.1",

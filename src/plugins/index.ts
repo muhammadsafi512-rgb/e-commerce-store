@@ -21,6 +21,7 @@ import { addSnapshotFields } from '@/collections/Orders/snapshotFields'
 import { snapshotOrderItems } from '@/collections/Orders/snapshotOrderItems'
 import { attentionFields } from '@/collections/Orders/attentionFields'
 import { copyPricingToOrder } from '@/collections/Orders/copyPricingToOrder'
+import { flagOrderTotalMismatch } from '@/collections/Orders/flagOrderTotalMismatch'
 import { orderPricingFields } from '@/collections/Orders/pricingFields'
 import { TransactionsCollection } from '@/collections/Transactions'
 import { stripeWebhooks } from '@/payments/stripeWebhooks'
@@ -110,10 +111,13 @@ export const plugins: Plugin[] = [
           ...defaultCollection.hooks,
           // Fills title/sku/unit price on each order line at creation. Never throws.
           // Then copies the price breakdown from the transaction (decision #40). Never throws.
+          // Then flags the order if its lines and breakdown do not add up (decision #43). Never throws.
+          // Order matters: the flag needs the snapshot prices and the breakdown.
           beforeChange: [
             ...(defaultCollection.hooks?.beforeChange ?? []),
             snapshotOrderItems,
             copyPricingToOrder,
+            flagOrderTotalMismatch,
           ],
         },
         admin: {

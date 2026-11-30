@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook } from "payload";
 
 import { toID, type DocID } from "@/utilities/toID";
+import { appendAttentionReason } from "@/collections/Orders/attentionReason";
 import { attentionFields } from "../Orders/attentionFields";
 
 /**
@@ -20,7 +21,9 @@ import { attentionFields } from "../Orders/attentionFields";
  * Safety rules (this runs inside payment settlement, after the customer has paid):
  * 1. It never throws. Any error is logged and the settlement carries on.
  * 2. It only reads stock and sets two fields on the order. It never changes the transaction,
- *    its items, the order's amount or status, or stock.
+ *    its items, the order's amount or status, or stock. When it has something to flag it also reads
+ *    the order's current `attentionReason`, so a reason set earlier (step 6b, totals check) is kept
+ *    and the oversold reason is added to it, not written over it.
  * 3. It passes `req` so its reads see the stock this transaction just changed, and so its one
  *    write joins the same transaction as the order row it updates. The write uses the database
  *    adapter directly, like the plugin's own stock decrement, so it runs no hooks.
@@ -76,11 +79,26 @@ export const flagOversoldOrder: CollectionAfterChangeHook = async ({
 
         if (problems.length === 0 ) return doc
 
+        // Keep a reason that is already on the order (step 6b may have flagged it when it was
+        // created). Read inside the same transaction (`req`), and only when there is something to flag.
+        let existingReason: unknown
+        try {
+            const current = (await req.payload.db.findOne({
+                collection: 'orders',
+                req,
+                where: { id: { equals: orderID } },
+            })) as { attentionReason?: unknown } | null
+
+            existingReason = current?.attentionReason
+        } catch {
+            // Could not read it: flag with the oversold reason alone rather than not flag at all.
+        }
+
         await req.payload.db.updateOne({
             id: orderID,
             collection: 'orders',
             data: {
-                attentionReason: problems.join('\n'),
+                attentionReason: appendAttentionReason(existingReason, problems),
                 needsAttention: true,
             },
             req,
