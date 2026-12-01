@@ -59,6 +59,9 @@ export default defineConfig({
       NEXT_PUBLIC_SERVER_URL: 'http://localhost:3000',
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_dummy',
       PAYLOAD_SECRET: 'test-only-secret',
+      // Tests run a schema built by migrations, never by Payload's dev push (decision #46).
+      // Apply new migrations first with `pnpm test:db:migrate`.
+      PAYLOAD_DB_PUSH: 'false',
       STRIPE_SECRET_KEY: 'sk_test_dummy',
       STRIPE_WEBHOOKS_SIGNING_SECRET: 'whsec_dummy',
     },
