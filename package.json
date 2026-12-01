@@ -13,6 +13,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "ii": "cross-env NODE_OPTIONS=--no-deprecation pnpm --ignore-workspace install",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
+    "typecheck": "tsc --noEmit",
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint . --fix",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "reinstall": "cross-env NODE_OPTIONS=--no-deprecation rm -rf node_modules && rm pnpm-lock.yaml && pnpm --ignore-workspace install",
@@ -21,7 +22,8 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "test:db": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" vitest run --config ./vitest.db.config.mts"
+    "test:db": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" vitest run --config ./vitest.db.config.mts",
+    "test:db:migrate": "node scripts/migrate-tests-db.mjs"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.92.1",
