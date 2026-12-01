@@ -62,6 +62,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Lint
+        run: pnpm lint
+
       # Empty database + committed migrations = the schema. Proves the migrations work from nothing.
       - name: Apply migrations to the empty database
         run: pnpm payload migrate
