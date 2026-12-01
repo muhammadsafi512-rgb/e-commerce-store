@@ -45,6 +45,10 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Schema push stays ON by default (local dev and tests/db rely on it).
+    // Set PAYLOAD_DB_PUSH = false in the shell to run migration commands without Payload pushing the schema first.
+    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    migrationDir: path.resolve(dirname, 'migrations'),
   }),
   editor: lexicalEditor({
     features: () => {
