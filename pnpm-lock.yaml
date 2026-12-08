@@ -17,6 +17,9 @@ importers:
       '@payloadcms/email-nodemailer':
         specifier: 3.92.1
         version: 3.92.1(payload@3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2))
+      '@payloadcms/email-resend':
+        specifier: 3.92.1
+        version: 3.92.1(payload@3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2))
       '@payloadcms/live-preview-react':
         specifier: 3.92.1
         version: 3.92.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -1509,6 +1512,12 @@ packages:
 
   '@payloadcms/email-nodemailer@3.92.1':
     resolution: {integrity: sha512-84OSXK+YXuYV8tUv7k9v7PKzKHRLKMmcrq7BU95LapazgkfkU2bgsOeiXlfx9k8V0ARvXuFKZR+U/rYunX+UKw==}
+    engines: {node: ^22.23.4 || >=24.22.1}
+    peerDependencies:
+      payload: 3.92.1
+
+  '@payloadcms/email-resend@3.92.1':
+    resolution: {integrity: sha512-euupAbAw6ProQ0qWUouRQlCTvO1hseBYvcnkUsNdmxwgBzkDGRGqe1uEjwGYtVBT+dkmdFQGJZB0IMwcamd+3w==}
     engines: {node: ^22.23.4 || >=24.22.1}
     peerDependencies:
       payload: 3.92.1
@@ -6692,6 +6701,10 @@ snapshots:
   '@payloadcms/email-nodemailer@3.92.1(payload@3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2))':
     dependencies:
       nodemailer: 10.3.1
+      payload: 3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2)
+
+  '@payloadcms/email-resend@3.92.1(payload@3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2))':
+    dependencies:
       payload: 3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2)
 
   '@payloadcms/graphql@3.92.1(graphql@16.14.2)(payload@3.92.1(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.2))(typescript@5.7.2)':

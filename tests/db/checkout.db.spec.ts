@@ -154,6 +154,7 @@ describe('a normal checkout', () => {
 })
 
 describe('a checkout that must be blocked creates nothing', () => {
+  // Blocked for any reason except stock: the wrapper throws (generic error, decision #34).
   const blocked = async (cart: TestCart, message: RegExp) => {
     const { created, run } = await checkout(cart)
 
@@ -163,11 +164,28 @@ describe('a checkout that must be blocked creates nothing', () => {
     expect(await transactionsOf(cart.cartID)).toHaveLength(0)
   }
 
+  // Sold out or short on stock: the wrapper answers with the short lines (decision #50).
+  const refusedForStock = async (
+    cart: TestCart,
+    item: Awaited<ReturnType<typeof createCatalogItem>>,
+    expected: { available: number; requested: number },
+  ) => {
+    const { created, run } = await checkout(cart)
+    const answer = (await run()) as { error?: string }
+
+    expect(JSON.parse(answer.error ?? '{}').cause).toEqual({
+      code: 'CartItemsUnavailable',
+      items: [{ ...expected, product: item.productID, variant: item.variantID }],
+    })
+    expect(created).toEqual([])
+    expect(await transactionsOf(cart.cartID)).toHaveLength(0)
+  }
+
   it('a sold-out variant', async () => {
     const item = await createCatalogItem(payload, { inventory: 0, price: 2000 })
     const cart = await createCart(payload, [{ productID: item.productID, quantity: 1, unitPrice: 2000, variantID: item.variantID }])
 
-    await blocked(cart, /./)
+    await refusedForStock(cart, item, { available: 0, requested: 1 })
   })
 
   it('more than the stock, even when it is split over several cart lines', async () => {
@@ -175,7 +193,7 @@ describe('a checkout that must be blocked creates nothing', () => {
     const line = { productID: item.productID, quantity: 3, unitPrice: 2000, variantID: item.variantID }
     const cart = await createCart(payload, [line, line]) // 3 + 3 against a stock of 5
 
-    await blocked(cart, /./)
+    await refusedForStock(cart, item, { available: 5, requested: 6 })
   })
 
   it('a variant that was unpublished', async () => {

@@ -1,6 +1,17 @@
 'use client'
 
 import { Media } from '@/components/Media'
+import { FreeShippingNotice } from '@/components/FreeShippingNotice'
+import { StockNotice } from '@/components/StockNotice'
+import {
+  CART_UNAVAILABLE_CODE,
+  availabilityFromShortages,
+  cartAvailability,
+  hasStockProblem,
+  shortagesFromError,
+  worstAvailability,
+  type ServerShortage,
+} from '@/pricing/cartAvailability'
 import { Message } from '@/components/Message'
 import { Price } from '@/components/Price'
 import { Button } from '@/components/ui/button'
@@ -12,7 +23,7 @@ import { Elements } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { Suspense, useCallback, useEffect, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cssVariables } from '@/cssVariables'
 import { CheckoutForm } from '@/components/forms/CheckoutForm'
@@ -72,7 +83,7 @@ const stripe = loadStripe(apiKey)
 export const CheckoutPage: React.FC = () => {
   const { user } = useAuth()
   const router = useRouter()
-  const { cart } = useCart()
+  const { cart, refreshCart } = useCart()
   const [error, setError] = useState<null | string>(null)
   const { theme } = useTheme()
   /**
@@ -88,8 +99,29 @@ export const CheckoutPage: React.FC = () => {
   const [billingAddressSameAsShipping, setBillingAddressSameAsShipping] = useState(true)
   const [isProcessingPayment, setProcessingPayment] = useState(false)
   const [discountCode, setDiscountCode] = useState('')
+  // Lines the server refused because of stock (decision #50).
+  const [serverShortages, setServerShortages] = useState<ServerShortage[]>([])
+  const stockChecked = useRef(false)
 
   const cartIsEmpty = !cart || !cart.items || !cart.items.length
+
+  // Pre-check (decision #50): reload the cart once when checkout opens, so the stock shown
+  // is current and not what the cart held when the page was first loaded.
+  useEffect(() => {
+    if (stockChecked.current) return
+    stockChecked.current = true
+    void refreshCart()
+  }, [refreshCart])
+
+  const stock = useMemo(
+    () =>
+      worstAvailability(
+        availabilityFromShortages(cart?.items, serverShortages),
+        cartAvailability(cart?.items),
+      ),
+    [cart?.items, serverShortages],
+  )
+  const stockProblem = hasStockProblem(stock)
 
   const canGoToPayment = Boolean(
     (email || user) && billingAddress && (billingAddressSameAsShipping || shippingAddress),
@@ -121,6 +153,7 @@ export const CheckoutPage: React.FC = () => {
     async (paymentID: string) => {
       // Clear the message from a previous try (for example a rejected discount code).
       setError(null)
+      setServerShortages([])
 
       try {
         const code = discountCode.trim()
@@ -154,7 +187,16 @@ export const CheckoutPage: React.FC = () => {
 
         let errorMessage = 'An error occurred while initiating payment.'
 
-        if (errorData?.cause?.code === 'OutOfStock') {
+        if (errorData?.cause?.code === CART_UNAVAILABLE_CODE) {
+          // The server names every sold-out or short line. Mark them, and reload the cart so
+          // the stock shown is current.
+          setServerShortages(
+            shortagesFromError(error instanceof Error ? error.message : null) ?? [],
+          )
+          void refreshCart()
+          errorMessage =
+            'Some items in your cart are sold out or no longer available in the quantity you chose. Update your cart, then try again.'
+        } else if (errorData?.cause?.code === 'OutOfStock') {
           errorMessage = 'One or more items in your cart are out of stock.'
         } else if (errorData?.cause?.code === 'DiscountCodeRejected') {
           errorMessage = "This discount code isn't valid for this order."
@@ -170,6 +212,7 @@ export const CheckoutPage: React.FC = () => {
       discountCode,
       email,
       initiatePayment,
+      refreshCart,
       shippingAddress,
     ],
   )
@@ -354,6 +397,13 @@ export const CheckoutPage: React.FC = () => {
           </FormItem>
         )}
 
+        {!paymentData && stockProblem && (
+          <p className="text-sm font-medium text-red-600 dark:text-red-400" role="status">
+            Some items in your cart are sold out or short on stock. Check the marked items in
+            your cart, then go to payment.
+          </p>
+        )}
+
         {!paymentData && (
           <Button
             className="self-start"
@@ -504,6 +554,7 @@ export const CheckoutPage: React.FC = () => {
                         {'x'}
                         {quantity}
                       </div>
+                      <StockNotice availability={stock[index]} />
                     </div>
 
                     {typeof price === 'number' && <Price amount={price} />}
@@ -539,7 +590,10 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </>
           ) : (
-            <p className="text-sm text-primary/50">Shipping is added when you go to payment.</p>
+            <div className="flex flex-col gap-3">
+              <FreeShippingNotice subtotal={cart.subtotal} />
+              <p className="text-sm text-primary/50">Shipping is added when you go to payment.</p>
+            </div>
           )}
           <div className="flex justify-between items-center gap-2">
             <span className="uppercase">Total</span>{' '}

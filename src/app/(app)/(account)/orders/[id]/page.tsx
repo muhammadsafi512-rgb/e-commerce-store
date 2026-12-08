@@ -8,12 +8,14 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChevronLeftIcon } from 'lucide-react'
-import { ProductItem } from '@/components/ProductItem'
+import { OrderLine } from '@/components/OrderLine'
+import { OrderPriceSummary } from '@/components/OrderPriceSummary'
 import { headers as getHeaders } from 'next/headers.js'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { OrderStatus } from '@/components/OrderStatus'
 import { AddressItem } from '@/components/addresses/AddressItem'
+import { buildOrderSummary } from '@/pricing/orderSummary'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,6 +85,12 @@ export default async function Order({ params, searchParams }: PageProps) {
         createdAt: true,
         updatedAt: true,
         shippingAddress: true,
+        // Price breakdown saved at settlement (decision #40). Never select needsAttention
+        // or attentionReason here: they are for admins.
+        subtotal: true,
+        discountCode: true,
+        discountTotal: true,
+        shippingTotal: true,
       },
     })
 
@@ -111,6 +119,9 @@ export default async function Order({ params, searchParams }: PageProps) {
   if (!order) {
     notFound()
   }
+
+  const summary = buildOrderSummary(order)
+  const currencyCode = order.currency ?? undefined
 
   return (
     <div className="">
@@ -146,7 +157,9 @@ export default async function Order({ params, searchParams }: PageProps) {
 
           <div className="">
             <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Total</p>
-            {order.amount && <Price className="text-lg" amount={order.amount} />}
+            {order.amount && (
+              <Price className="text-lg" amount={order.amount} currencyCode={currencyCode} />
+            )}
           </div>
 
           {order.status && (
@@ -157,33 +170,23 @@ export default async function Order({ params, searchParams }: PageProps) {
           )}
         </div>
 
-        {order.items && (
+        {summary.lines.length > 0 && (
           <div>
             <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Items</h2>
             <ul className="flex flex-col gap-6">
-              {order.items?.map((item, index) => {
-                if (typeof item.product === 'string') {
-                  return null
-                }
-
-                if (!item.product || typeof item.product !== 'object') {
-                  return <div key={index}>This item is no longer available.</div>
-                }
-
-                const variant =
-                  item.variant && typeof item.variant === 'object' ? item.variant : undefined
-
-                return (
-                  <li key={item.id}>
-                    <ProductItem
-                      product={item.product}
-                      quantity={item.quantity}
-                      variant={variant}
-                    />
-                  </li>
-                )
-              })}
+              {summary.lines.map((line) => (
+                <li key={line.key}>
+                  <OrderLine line={line} currencyCode={currencyCode} />
+                </li>
+              ))}
             </ul>
+          </div>
+        )}
+
+        {summary.breakdown && (
+          <div>
+            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Summary</h2>
+            <OrderPriceSummary breakdown={summary.breakdown} currencyCode={currencyCode} />
           </div>
         )}
 
