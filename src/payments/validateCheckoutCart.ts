@@ -29,6 +29,30 @@ export class CheckoutValidationError extends Error {
 type Id = number | string
 type AnyRecord = Record<string, unknown>
 
+/** One cart line that asks for more than is in stock. `available` is never below 0. */
+export type StockShortage = {
+    available: number
+    product: Id
+    requested: number
+    variant?: Id
+}
+
+/**
+ * A cart that asks for more than is in stock (sold out counts as available 0). It is still a
+ * CheckoutValidationError, with the same message as before, so code that only checks for
+ * that class keeps working. `shortages` lists EVERY short line, so the checkout page can
+ * name them all (decision #50).
+ */
+export class CheckoutStockError extends CheckoutValidationError {
+    readonly shortages: StockShortage[]
+
+    constructor(message: string, shortages: StockShortage[]) {
+        super(message)
+        this.name = 'CheckoutStockError'
+        this.shortages = shortages
+    }
+}
+
 export type ValidatedLine = {
     product: Id
     quantity: number
@@ -97,7 +121,7 @@ export const validateCheckoutCart = async ({
     const variants = new Map<string, AnyRecord>()
 // Stock needed per product or variant, summed across duplicate cart lines.
 
-    const stock = new Map<string, {inventory: unknown; needed: number}>()
+    const stock = new Map<string, {inventory: unknown; needed: number; product: Id; variant?: Id}>()
 
     const lines: ValidatedLine[] = []
     let subtotal = 0 
@@ -169,7 +193,12 @@ export const validateCheckoutCart = async ({
             )
         }
 
-        const entry = stock.get(stockKey) ?? {inventory: source.inventory, needed: 0}
+        const entry = stock.get(stockKey) ?? {
+            inventory: source.inventory,
+            needed: 0,
+            product: productID,
+            ...(variantID !== undefined ? { variant: variantID } : {}),
+        }
 
         entry.needed += quantity
         stock.set(stockKey, entry)
@@ -184,14 +213,27 @@ export const validateCheckoutCart = async ({
     } 
     // Same rule as the plugin's default validation: stock is only enforced when the item
     // tracks inventory (a number). 0 means sold out. 
-    for (const [key, {inventory, needed}] of stock) {
+    const shortages: StockShortage[] = []
+    const shortageMessages: string[] = []
+
+    for (const [key, {inventory, needed, product, variant}] of stock) {
         if(typeof inventory === 'number' && inventory < needed) {
-        throw new CheckoutValidationError(`${key} has ${inventory} in stock but ${needed} were requested`,)
+            shortages.push({
+                available: Math.max(0, Math.floor(inventory)),
+                product,
+                requested: needed,
+                ...(variant !== undefined ? { variant } : {}),
+            })
+            shortageMessages.push(`${key} has ${inventory} in stock but ${needed} were requested`)
+        }
     }
-}
+
+    // Every short line is reported (the first message is the same text as before).
+    if (shortages.length > 0) {
+        throw new CheckoutStockError(shortageMessages[0] as string, shortages)
+    }
     if (!Number.isSafeInteger(subtotal) || subtotal <= 0) {
     throw new CheckoutValidationError('Cart total is not valid')
 }
 return { lines, subtotal }
 }
-

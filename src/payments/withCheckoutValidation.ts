@@ -5,9 +5,15 @@ import { evaluateDiscountCode } from '../pricing/evaluateDiscountCode'
 import { findDiscountCode } from '../pricing/findDiscountCode'
 import { ShippingSettingsError, getShippingSettings } from '@/pricing/getShippingSettings'
 import { ShippingSettings } from '@/pricing/shippingSettings'
+import { CART_UNAVAILABLE_CODE } from '../pricing/cartAvailability'
 import { PRICING_CONTEXT_KEY, buildPricingBreakdown } from '../pricing/pricingBreakdown'
 import { normalizeDiscountCode } from '../utilities/normalizeDiscountCode'
-import { CheckoutValidationError, validateCheckoutCart } from './validateCheckoutCart'
+import {
+  CheckoutStockError,
+  CheckoutValidationError,
+  type StockShortage,
+  validateCheckoutCart,
+} from './validateCheckoutCart'
 
 /** Code the checkout page looks for to show a clear message (see CheckoutPage.tsx). */
 export const DISCOUNT_REJECTED_CODE = 'DiscountCodeRejected'
@@ -33,6 +39,26 @@ const discountRejected = () => ({
     message: DISCOUNT_REJECTED_MESSAGE,
   }),
   message: DISCOUNT_REJECTED_MESSAGE,
+})
+
+/** Code the checkout page looks for to name the items that are sold out or short (decision #50). */
+export { CART_UNAVAILABLE_CODE }
+
+export const CART_UNAVAILABLE_MESSAGE =
+  'Some items in your cart are sold out or no longer available in the quantity you chose.'
+
+/**
+ * A cart that asks for more than is in stock is answered like a rejected discount code: HTTP 200
+ * with an `error` field, because a throw would become the plugin's generic 500. The error lists
+ * every short line (product, variant, available, requested) so the page can mark them. Nothing
+ * has been charged or created at this point. Only ids and counts are returned.
+ */
+const cartUnavailable = (shortages: StockShortage[]) => ({
+  error: JSON.stringify({
+    cause: { code: CART_UNAVAILABLE_CODE, items: shortages },
+    message: CART_UNAVAILABLE_MESSAGE,
+  }),
+  message: CART_UNAVAILABLE_MESSAGE,
 })
 
 /**
@@ -65,8 +91,8 @@ const discountRejected = () => ({
  * - The breakdown and the response's `pricing` are returned on every checkout, with or
  *   without a code, so the page can show shipping.
  *
- * When cart validation or the settings fail the error is logged and re-thrown. The plugin's
- * endpoint turns it into a generic 500 "Error initiating payment." (decision #21), and no
+ * When cart validation (other than stock) or the settings fail the error is logged and
+ * re-thrown. The plugin's endpoint turns it into a generic 500 "Error initiating payment." (decision #21), and no
  * PaymentIntent or transaction is created.
  */
 
@@ -89,6 +115,12 @@ export const withCheckoutValidation = (adapter: PaymentAdapter): PaymentAdapter 
           cartID: data.cart?.id,
           msg: `Checkout blocked: ${error.message}`,
         })
+      }
+
+      // Sold out or short on stock: tell the page which lines (decision #50). Every other
+      // validation failure is still thrown and stays the generic error (decision #34).
+      if (error instanceof CheckoutStockError) {
+        return cartUnavailable(error.shortages)
       }
 
       throw error

@@ -1,5 +1,8 @@
 'use client'
 
+import { FreeShippingNotice } from '@/components/FreeShippingNotice'
+import { StockNotice } from '@/components/StockNotice'
+import { cartAvailability, hasStockProblem } from '@/pricing/cartAvailability'
 import { Price } from '@/components/Price'
 import {
   Sheet,
@@ -35,6 +38,10 @@ export function CartModal() {
     // Close the cart modal when the pathname changes.
     setIsOpen(false)
   }, [pathname])
+
+  // Which lines are sold out or short on stock, from the inventory loaded with the cart.
+  // Display only: the server checks stock again at checkout (decision #50).
+  const availability = useMemo(() => cartAvailability(cart?.items), [cart?.items])
 
   const totalQuantity = useMemo(() => {
     if (!cart || !cart.items || !cart.items.length) return undefined
@@ -142,6 +149,7 @@ export function CartModal() {
                                   .join(', ')}
                               </p>
                             ) : null}
+                            <StockNotice availability={availability[i]} className="mt-1" />
                           </div>
                         </Link>
                         <div className="flex h-16 flex-col justify-between">
@@ -167,6 +175,11 @@ export function CartModal() {
 
               <div className="px-4">
                 <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
+                  <FreeShippingNotice
+                    className="mb-4 text-black dark:text-white"
+                    subtotal={cart?.subtotal}
+                  />
+
                   {typeof cart?.subtotal === 'number' && (
                     <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
                       <p>Total</p>
@@ -175,6 +188,12 @@ export function CartModal() {
                         className="text-right text-base text-black dark:text-white"
                       />
                     </div>
+                  )}
+
+                  {hasStockProblem(availability) && (
+                    <p className="mb-3 text-sm font-medium text-red-600 dark:text-red-400">
+                      Some items are sold out or short on stock. Update your cart before paying.
+                    </p>
                   )}
 
                   <Button asChild>

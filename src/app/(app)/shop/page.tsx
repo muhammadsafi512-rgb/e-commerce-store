@@ -1,5 +1,6 @@
 import { Grid } from '@/components/Grid'
 import { ProductGridItem } from '@/components/ProductGridItem'
+import { buildShopWhere, searchTerm } from '@/utilities/buildShopWhere'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -16,8 +17,10 @@ type Props = {
 }
 
 export default async function ShopPage({ searchParams }: Props) {
-  const { q: searchValue, sort, category } = await searchParams
+  const { q, sort, category } = await searchParams
+  const searchValue = searchTerm(q)
   const payload = await getPayload({ config: configPromise })
+  const where = buildShopWhere({ category, q })
 
   const products = await payload.find({
     collection: 'products',
@@ -31,48 +34,9 @@ export default async function ShopPage({ searchParams }: Props) {
       priceInUSD: true,
     },
     ...(sort ? { sort } : { sort: 'title' }),
-    ...(searchValue || category
-      ? {
-          where: {
-            and: [
-              {
-                _status: {
-                  equals: 'published',
-                },
-              },
-              ...(searchValue
-                ? [
-                    {
-                      or: [
-                        {
-                          title: {
-                            like: searchValue,
-                          },
-                        },
-                        {
-                          description: {
-                            like: searchValue,
-                          },
-                        },
-                      ],
-                    },
-                  ]
-                : []),
-              ...(category
-                ? [
-                    {
-                      categories: {
-                        contains: category,
-                      },
-                    },
-                  ]
-                : []),
-            ],
-          },
-        }
-      : {}),
+    ...(where ? { where } : {}),
   })
-
+  
   const resultsText = products.docs.length > 1 ? 'results' : 'result'
 
   return (

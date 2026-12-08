@@ -19,7 +19,6 @@ import {
   DISCOUNT_REJECTED_MESSAGE,
   withCheckoutValidation,
 } from '../../src/payments/withCheckoutValidation'
-import { CheckoutValidationError } from '../../src/payments/validateCheckoutCart'
 import { ShippingSettingsError } from '../../src/pricing/getShippingSettings'
 import { PRICING_CONTEXT_KEY, readPricingBreakdown } from '../../src/pricing/pricingBreakdown'
 
@@ -262,7 +261,7 @@ describe('withCheckoutValidation: discount codes', () => {
 
   it('checks the cart first: a blocked cart throws and the code is never looked up', async () => {
     const ctx = setup({ discountDocs: [code()], products: { '1': publishedProduct({ inventory: 0 }) } })
-    await expect(run(ctx, { body: { discountCode: 'SUMMER10' } })).rejects.toBeInstanceOf(CheckoutValidationError)
+    await expect(run(ctx, { body: { discountCode: 'SUMMER10' } })).resolves.toMatchObject({ result: { error: expect.stringContaining('CartItemsUnavailable') } })
     expect(ctx.payload.find).not.toHaveBeenCalled()
     expect(ctx.adapter.initiatePayment).not.toHaveBeenCalled()
   })
@@ -443,7 +442,7 @@ describe('withCheckoutValidation: shipping', () => {
 
   it('never reads the settings for a cart that is blocked', async () => {
     const ctx = setup({ products: { '1': publishedProduct({ inventory: 0 }) }, settings: FLAT })
-    await expect(run(ctx)).rejects.toBeInstanceOf(CheckoutValidationError)
+    await expect(run(ctx)).resolves.toMatchObject({ result: { error: expect.stringContaining('CartItemsUnavailable') } })
     expect(ctx.payload.findGlobal).not.toHaveBeenCalled()
   })
 

@@ -288,7 +288,7 @@ describe('withCheckoutValidation', () => {
       items: [{ id: 'a', product: 1, variant: 11, quantity: 1 }],
     })
 
-    await expect(result).rejects.toThrow(CheckoutValidationError)
+    await expect(result).resolves.toMatchObject({ error: expect.stringContaining('CartItemsUnavailable') })
     expect(initiatePayment).not.toHaveBeenCalled()
     expect(logger.warn).toHaveBeenCalled()
   })

@@ -23,12 +23,14 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "test:db": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" vitest run --config ./vitest.db.config.mts",
-    "test:db:migrate": "node scripts/migrate-tests-db.mjs"
+    "test:db:migrate": "node scripts/migrate-tests-db.mjs",
+    "seed:catalog": "payload run scripts/seed-catalog.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.92.1",
     "@payloadcms/db-postgres": "3.92.1",
     "@payloadcms/email-nodemailer": "3.92.1",
+    "@payloadcms/email-resend": "3.92.1",
     "@payloadcms/live-preview-react": "3.92.1",
     "@payloadcms/next": "3.92.1",
     "@payloadcms/plugin-ecommerce": "3.92.1",

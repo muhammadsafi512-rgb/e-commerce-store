@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { emailAdapter } from './email/emailAdapter'
 import { DiscountCodes } from './collections/DiscountCodes'
 import {
   BoldFeature,
@@ -86,6 +87,7 @@ export default buildConfig({
     },
   }),
   //email: nodemailerAdapter(),
+  email: emailAdapter(),
   endpoints: [],
   globals: [Header, Footer, SiteSettings],
   plugins: [
