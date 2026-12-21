@@ -42,7 +42,7 @@ export const LoginForm: React.FC = () => {
       try {
         await login(data)
         router.push(redirect.current)
-      } catch (_) {
+      } catch {
         setError('There was an error with the credentials provided. Please try again.')
       }
     },

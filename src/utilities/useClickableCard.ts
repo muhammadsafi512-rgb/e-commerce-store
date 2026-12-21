@@ -96,11 +96,11 @@ export function useClickableCard<T extends HTMLElement>({
 
   return {
     card: {
-      // @ts-expect-error
+      // @ts-expect-error: the ref object type does not match the element props here
       ref: card,
     },
     link: {
-      // @ts-expect-error
+      // @ts-expect-error: the ref object type does not match the element props here
       ref: link,
     },
   }

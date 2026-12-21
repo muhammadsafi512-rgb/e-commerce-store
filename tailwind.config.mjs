@@ -1,6 +1,6 @@
 const plugin = require('tailwindcss/plugin')
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
@@ -193,3 +193,5 @@ export default {
     }),
   ],
 }
+
+export default config

@@ -66,7 +66,7 @@ export const CreateAccountForm: React.FC = () => {
         await login(data)
         clearTimeout(timer)
         router.push(redirect)
-      } catch (_) {
+      } catch {
         clearTimeout(timer)
         setError('There was an error with the credentials provided. Please try again.')
       }

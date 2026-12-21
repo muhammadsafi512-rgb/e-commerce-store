@@ -4,7 +4,7 @@ import { useAuth } from '@/providers/Auth'
 import Link from 'next/link'
 import React, { Fragment, useEffect, useState } from 'react'
 
-export const LogoutPage: React.FC = (props) => {
+export const LogoutPage: React.FC = () => {
   const { logout } = useAuth()
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
@@ -14,7 +14,7 @@ export const LogoutPage: React.FC = (props) => {
       try {
         await logout()
         setSuccess('Logged out successfully.')
-      } catch (_) {
+      } catch {
         setError('You are already logged out.')
       }
     }
