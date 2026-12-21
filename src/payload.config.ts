@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { emailAdapter } from './email/emailAdapter'
 import { DiscountCodes } from './collections/DiscountCodes'
+import { deferPasswordReset } from './email/deferPasswordReset'
 import {
   BoldFeature,
   EXPERIMENTAL_TableFeature,
@@ -86,8 +87,8 @@ export default buildConfig({
       ]
     },
   }),
-  //email: nodemailerAdapter(),
-  email: emailAdapter(),
+  //email
+  email: deferPasswordReset(emailAdapter()),
   endpoints: [],
   globals: [Header, Footer, SiteSettings],
   plugins: [

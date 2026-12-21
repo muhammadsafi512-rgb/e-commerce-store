@@ -5,6 +5,7 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
+import { PASSWORD_RESET_SUBJECT, passwordResetHTML } from '@/email/passwordResetEmail'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 
@@ -25,6 +26,12 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 1209600,
+    forgotPassword: {
+      // One hour. Payload's default, written down because the email states it.
+      expiration: 3600000,
+      generateEmailHTML: (args) => passwordResetHTML(args?.token ?? ''),
+      generateEmailSubject: () => PASSWORD_RESET_SUBJECT,
+    },
   },
   fields: [
     {

@@ -19,7 +19,7 @@ test.describe('Frontend', () => {
     cvc: '737',
     postcode: 'WS11 1DB',
   }
-  test.beforeAll(async ({ browser, request }, testInfo) => {
+  test.beforeAll(async ({ browser, request }) => {
     const context = await browser.newContext()
     page = await context.newPage()
     await createUserAndLogin(request, adminEmail, adminPassword)
@@ -470,7 +470,7 @@ test.describe('Frontend', () => {
 
     const productID = (await productWithVariants.json()).doc.id
 
-    const variantPayload = await request.post(`${baseURL}/api/variants`, {
+    await request.post(`${baseURL}/api/variants`, {
       data: {
         product: productID,
         variantType: variantTypeID,
@@ -482,7 +482,7 @@ test.describe('Frontend', () => {
       },
     })
 
-    const variantFigma = await request.post(`${baseURL}/api/variants`, {
+    await request.post(`${baseURL}/api/variants`, {
       data: {
         product: productID,
         variantType: variantTypeID,
@@ -494,7 +494,7 @@ test.describe('Frontend', () => {
       },
     })
 
-    const product = await request.post(`${baseURL}/api/products`, {
+    await request.post(`${baseURL}/api/products`, {
       data: {
         title: 'Test Product',
         slug: 'test-product',
@@ -507,7 +507,7 @@ test.describe('Frontend', () => {
       },
     })
 
-    const noInventoryProduct = await request.post(`${baseURL}/api/products`, {
+    await request.post(`${baseURL}/api/products`, {
       data: {
         title: 'No Inventory Product',
         slug: 'no-inventory-product',

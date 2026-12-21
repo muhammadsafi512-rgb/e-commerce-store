@@ -2,7 +2,6 @@ import type { CollectionAfterChangeHook } from "payload";
 
 import { toID, type DocID } from "@/utilities/toID";
 import { appendAttentionReason } from "@/collections/Orders/attentionReason";
-import { attentionFields } from "../Orders/attentionFields";
 
 /**
  * Flags an order for admin follow-up when settlement left any item with negative stock.
