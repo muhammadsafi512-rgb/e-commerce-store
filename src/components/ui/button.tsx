@@ -9,12 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 ',
+        default:
+          'font-heading uppercase tracking-[0.12em] text-[13px] bg-primary text-primary-foreground hover:bg-primary/85 disabled:bg-[#a9a8a2] disabled:opacity-100',
         destructive:
-          'bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+          'font-heading uppercase tracking-[0.12em] text-[13px] bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
         outline:
-          'border border-input bg-card shadow-xs hover:bg-accent hover:bg-primary-foreground',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
+          'font-heading uppercase tracking-[0.12em] text-[13px] border border-foreground bg-transparent hover:bg-accent',
+        secondary:
+          'font-heading uppercase tracking-[0.12em] text-[13px] bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost:
           'text-primary/50 hover:text-primary [&.active]:text-primary py-2 px-4 uppercase font-mono tracking-widest text-xs',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -22,9 +24,9 @@ const buttonVariants = cva(
       },
       size: {
         clear: '',
-        default: 'h-9 px-4 py-2 has-[>svg]:px-3',
+        default: 'h-11 px-6 py-2 has-[>svg]:px-4',
         sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
+        lg: 'h-12 rounded-md px-8 has-[>svg]:px-6',
         icon: 'size-9',
       },
     },
