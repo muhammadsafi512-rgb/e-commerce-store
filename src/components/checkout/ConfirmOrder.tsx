@@ -54,10 +54,11 @@ export const ConfirmOrder: React.FC = () => {
   }, [cart, confirmOrder, router, searchParams])
 
   return (
-    <div className="text-center w-full flex flex-col items-center justify-start gap-4">
-      <h1 className="text-2xl">Confirming Order</h1>
+    <div className="flex w-full flex-col items-center justify-start gap-4 text-center">
+      <h1 className="text-3xl font-light">Confirming your order</h1>
+      <p className="text-sm text-muted-foreground">This takes a few seconds. Keep this page open.</p>
 
-      <LoadingSpinner className="w-12 h-6" />
+      <LoadingSpinner className="h-12 w-6" />
     </div>
   )
 }

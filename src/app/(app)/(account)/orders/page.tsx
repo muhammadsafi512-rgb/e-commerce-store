@@ -4,6 +4,8 @@ import type { Metadata } from 'next'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import { OrderItem } from '@/components/OrderItem'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 import { headers as getHeaders } from 'next/headers'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -38,24 +40,28 @@ export default async function Orders() {
   } catch {}
 
   return (
-    <>
-      <div className="border p-8 rounded-lg bg-primary-foreground w-full">
-        <h1 className="text-3xl font-medium mb-8">Orders</h1>
-        {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
-          <p className="">You have no orders.</p>
-        )}
+    <div className="w-full">
+      <h1 className="mb-8 text-4xl font-light">Orders</h1>
 
-        {orders && orders.length > 0 && (
-          <ul className="flex flex-col gap-6">
-            {orders?.map((order) => (
-              <li key={order.id}>
-                <OrderItem order={order} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+      {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
+        <div className="flex flex-col items-start gap-6 border-t pt-6">
+          <p className="text-muted-foreground">You have no orders.</p>
+          <Button asChild>
+            <Link href="/shop">Continue shopping</Link>
+          </Button>
+        </div>
+      )}
+
+      {orders && orders.length > 0 && (
+        <ul className="border-t">
+          {orders?.map((order) => (
+            <li className="border-b" key={order.id}>
+              <OrderItem order={order} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 

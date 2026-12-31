@@ -17,10 +17,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <RenderParams className="" />
       </div>
 
-      <div className="container mt-16 pb-8 flex gap-8">
-        {user && <AccountNav className="max-w-62 grow flex-col items-start gap-4 hidden md:flex" />}
+      <div className="container flex min-h-[60vh] gap-12 pb-20 pt-10 xl:gap-20">
+        {user && <AccountNav className="hidden w-48 shrink-0 flex-col items-start gap-5 md:flex" />}
 
-        <div className="flex flex-col gap-12 grow">{children}</div>
+        <div className="flex min-w-0 grow flex-col gap-12">{children}</div>
       </div>
     </div>
   )

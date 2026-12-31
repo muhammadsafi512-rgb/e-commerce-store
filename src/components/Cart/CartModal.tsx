@@ -1,9 +1,11 @@
 'use client'
 
+import type { Product, Variant } from '@/payload-types'
+
 import { FreeShippingNotice } from '@/components/FreeShippingNotice'
-import { StockNotice } from '@/components/StockNotice'
-import { cartAvailability, hasStockProblem } from '@/pricing/cartAvailability'
 import { Price } from '@/components/Price'
+import { StockNotice } from '@/components/StockNotice'
+import { Button } from '@/components/ui/button'
 import {
   Sheet,
   SheetContent,
@@ -12,8 +14,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { cartAvailability, hasStockProblem } from '@/pricing/cartAvailability'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { ShoppingCart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -22,14 +24,28 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
-import { Button } from '@/components/ui/button'
-import { Product, Variant } from '@/payload-types'
 
 type GalleryItem = NonNullable<Product['gallery']>[number]
 type VariantOptionRef = NonNullable<Variant['options']>[number]
 
+/** The picture linked to the variant's option, otherwise the product's first one. */
+const lineImage = (product: Product, variant: undefined | Variant) => {
+  const optionIDs = (variant?.options ?? []).map((o: VariantOptionRef) =>
+    typeof o === 'object' ? o.id : o,
+  )
+  const match = product.gallery?.find((item: GalleryItem) => {
+    const option = item.variantOption
+    const id = typeof option === 'object' ? option?.id : option
+
+    return id != null && optionIDs.includes(id)
+  })
+  const image = match?.image ?? product.gallery?.[0]?.image ?? product.meta?.image
+
+  return image && typeof image === 'object' ? image : undefined
+}
+
 export function CartModal() {
-  const { cart } = useCart()
+  const { cart, refreshCart } = useCart()
   const [isOpen, setIsOpen] = useState(false)
 
   const pathname = usePathname()
@@ -39,9 +55,18 @@ export function CartModal() {
     setIsOpen(false)
   }, [pathname])
 
+  const onOpenChange = (open: boolean) => {
+    setIsOpen(open)
+    // Stock may have changed since the cart was loaded.
+    if (open) void refreshCart()
+  }
+
+  const close = () => setIsOpen(false)
+
   // Which lines are sold out or short on stock, from the inventory loaded with the cart.
   // Display only: the server checks stock again at checkout (decision #50).
   const availability = useMemo(() => cartAvailability(cart?.items), [cart?.items])
+  const blocked = hasStockProblem(availability)
 
   const totalQuantity = useMemo(() => {
     if (!cart || !cart.items || !cart.items.length) return undefined
@@ -49,162 +74,131 @@ export function CartModal() {
   }, [cart])
 
   return (
-    <Sheet onOpenChange={setIsOpen} open={isOpen}>
+    <Sheet onOpenChange={onOpenChange} open={isOpen}>
       <SheetTrigger asChild>
         <OpenCartButton quantity={totalQuantity} />
       </SheetTrigger>
 
-      <SheetContent className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>My Cart</SheetTitle>
-
-          <SheetDescription>Manage your cart here, add items to view the total.</SheetDescription>
+      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-md">
+        <SheetHeader className="border-b px-5 py-4">
+          <SheetTitle className="font-heading text-[13px] font-medium uppercase tracking-[0.12em]">
+            Your cart{totalQuantity ? ` (${totalQuantity})` : ''}
+          </SheetTitle>
+          <SheetDescription className="sr-only">
+            The items in your cart and their subtotal.
+          </SheetDescription>
         </SheetHeader>
 
-        {!cart || cart?.items?.length === 0 ? (
-          <div className="text-center flex flex-col items-center gap-2">
-            <ShoppingCart className="h-16" />
-            <p className="text-center text-2xl font-bold">Your cart is empty.</p>
+        {!cart?.items?.length ? (
+          <div className="flex flex-col items-center gap-5 px-5 py-16 text-center">
+            <p className="text-2xl font-light">Your cart is empty.</p>
+            <Button asChild>
+              <Link href="/shop" onClick={close}>
+                See products
+              </Link>
+            </Button>
           </div>
         ) : (
-          <div className="grow flex px-4">
-            <div className="flex flex-col justify-between w-full">
-              <ul className="grow overflow-auto py-4">
-                {cart?.items?.map((item, i) => {
-                  const product = item.product
-                  const variant = item.variant
+          <>
+            <ul className="min-h-48 flex-1 overflow-y-auto px-5">
+              {cart.items.map((item, i) => {
+                const product = item.product
 
-                  if (typeof product !== 'object' || !item || !product || !product.slug)
-                    return <React.Fragment key={i} />
+                if (typeof product !== 'object' || !product?.slug) {
+                  return <React.Fragment key={item.id ?? i} />
+                }
 
-                  const metaImage =
-                    product.meta?.image && typeof product.meta?.image === 'object'
-                      ? product.meta.image
-                      : undefined
+                const variant = typeof item.variant === 'object' ? (item.variant ?? undefined) : undefined
+                const image = lineImage(product, variant)
+                const price = variant ? variant.priceInUSD : product.priceInUSD
+                const quantity = item.quantity ?? 0
+                const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
+                const options = (variant?.options ?? [])
+                  .map((o: VariantOptionRef) => (typeof o === 'object' ? o.label : null))
+                  .filter(Boolean)
+                  .join(', ')
 
-                  const firstGalleryImage =
-                    typeof product.gallery?.[0]?.image === 'object'
-                      ? product.gallery?.[0]?.image
-                      : undefined
-
-                  let image = firstGalleryImage || metaImage
-                  let price = product.priceInUSD
-
-                  const isVariant = Boolean(variant) && typeof variant === 'object'
-
-                  if (isVariant) {
-                    price = variant?.priceInUSD
-
-                    const imageVariant = product.gallery?.find((item: GalleryItem) => {
-                      if (!item.variantOption) return false
-                      const variantOptionID =
-                        typeof item.variantOption === 'object'
-                          ? item.variantOption.id
-                          : item.variantOption
-
-                      const hasMatch = variant?.options?.some((option: VariantOptionRef) => {
-                        if (typeof option === 'object') return option.id === variantOptionID
-                        else return option === variantOptionID
-                      })
-
-                      return hasMatch
-                    })
-
-                    if (imageVariant && typeof imageVariant.image === 'object') {
-                      image = imageVariant.image
-                    }
-                  }
-
-                  return (
-                    <li className="flex w-full flex-col" key={i}>
-                      <div className="relative flex w-full flex-row justify-between px-1 py-4">
-                        <div className="absolute z-40 -mt-2 ml-[55px]">
-                          <DeleteItemButton item={item} />
-                        </div>
-                        <Link
-                          className="z-30 flex flex-row space-x-4"
-                          href={`/products/${(item.product as Product)?.slug}`}
-                        >
-                          <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border border-neutral-300 bg-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800">
-                            {image?.url && (
-                              <Image
-                                alt={image?.alt || product?.title || ''}
-                                className="h-full w-full object-cover"
-                                height={94}
-                                src={image.url}
-                                width={94}
-                              />
-                            )}
-                          </div>
-
-                          <div className="flex flex-1 flex-col text-base">
-                            <span className="leading-tight">{product?.title}</span>
-                            {isVariant && variant ? (
-                              <p className="text-sm text-neutral-500 dark:text-neutral-400 capitalize">
-                                {variant.options
-                                  ?.map((option: VariantOptionRef) => {
-                                    if (typeof option === 'object') return option.label
-                                    return null
-                                  })
-                                  .join(', ')}
-                              </p>
-                            ) : null}
-                            <StockNotice availability={availability[i]} className="mt-1" />
-                          </div>
-                        </Link>
-                        <div className="flex h-16 flex-col justify-between">
-                          {typeof price === 'number' && (
-                            <Price
-                              amount={price}
-                              className="flex justify-end space-y-2 text-right text-sm"
-                            />
-                          )}
-                          <div className="ml-auto flex h-9 flex-row items-center rounded-lg border">
-                            <EditItemQuantityButton item={item} type="minus" />
-                            <p className="w-6 text-center">
-                              <span className="w-full text-sm">{item.quantity}</span>
-                            </p>
-                            <EditItemQuantityButton item={item} type="plus" />
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-
-              <div className="px-4">
-                <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
-                  <FreeShippingNotice
-                    className="mb-4 text-black dark:text-white"
-                    subtotal={cart?.subtotal}
-                  />
-
-                  {typeof cart?.subtotal === 'number' && (
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
-                      <p>Total</p>
-                      <Price
-                        amount={cart?.subtotal}
-                        className="text-right text-base text-black dark:text-white"
-                      />
-                    </div>
-                  )}
-
-                  {hasStockProblem(availability) && (
-                    <p className="mb-3 text-sm font-medium text-red-600 dark:text-red-400">
-                      Some items are sold out or short on stock. Update your cart before paying.
-                    </p>
-                  )}
-
-                  <Button asChild>
-                    <Link className="w-full" href="/checkout">
-                      Proceed to Checkout
+                return (
+                  <li className="flex gap-4 border-b py-5 last:border-b-0" key={item.id ?? i}>
+                    <Link
+                      aria-hidden
+                      className="relative size-24 flex-none overflow-hidden bg-card"
+                      href={href}
+                      onClick={close}
+                      tabIndex={-1}
+                    >
+                      {image?.url ? (
+                        <Image alt="" className="object-cover" fill sizes="96px" src={image.url} />
+                      ) : null}
                     </Link>
-                  </Button>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <Link className="leading-tight" href={href} onClick={close}>
+                          {product.title}
+                        </Link>
+                        {typeof price === 'number' ? (
+                          <Price amount={price * quantity} as="span" className="text-sm font-medium" />
+                        ) : null}
+                      </div>
+
+                      {options ? <p className="text-sm text-muted-foreground">{options}</p> : null}
+                      {typeof price === 'number' && quantity > 1 ? (
+                        <p className="text-xs text-muted-foreground">
+                          <Price amount={price} as="span" /> each
+                        </p>
+                      ) : null}
+                      <StockNotice availability={availability[i]} />
+
+                      <div className="mt-2 flex items-center justify-between">
+                        <div
+                          aria-label={`Quantity of ${product.title}`}
+                          className="flex h-9 items-center border"
+                          role="group"
+                        >
+                          <EditItemQuantityButton item={item} type="minus" />
+                          <span className="w-8 text-center text-sm tabular-nums">{quantity}</span>
+                          <EditItemQuantityButton item={item} type="plus" />
+                        </div>
+                        <DeleteItemButton item={item} />
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <div className="border-t p-5">
+              <FreeShippingNotice className="mb-4 bg-card p-4" subtotal={cart.subtotal} />
+
+              {typeof cart.subtotal === 'number' ? (
+                <div className="mb-1 flex items-center justify-between">
+                  <span>Subtotal</span>
+                  <Price amount={cart.subtotal} as="span" className="text-lg font-medium" />
                 </div>
-              </div>
+              ) : null}
+              <p className="mb-4 text-xs text-muted-foreground">
+                Discount codes and shipping are applied at checkout.
+              </p>
+
+              {blocked ? (
+                <>
+                  <p className="mb-3 text-sm font-medium text-error" role="status">
+                    Some items are sold out or short on stock. Update your cart to check out.
+                  </p>
+                  <Button className="w-full" disabled>
+                    Checkout
+                  </Button>
+                </>
+              ) : (
+                <Button asChild className="w-full">
+                  <Link href="/checkout" onClick={close}>
+                    Checkout
+                  </Link>
+                </Button>
+              )}
             </div>
-          </div>
+          </>
         )}
       </SheetContent>
     </Sheet>

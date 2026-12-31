@@ -20,10 +20,13 @@ export default async function CreateAccount() {
   }
 
   return (
-    <div className="container py-16">
-      <h1 className="text-xl mb-4">Create Account</h1>
-      <RenderParams />
-      <CreateAccountForm />
+    <div className="container flex min-h-[60vh] justify-center pb-20 pt-12">
+      <div className="w-full max-w-md">
+        <h1 className="mb-3 text-4xl font-light">Create account</h1>
+        <p className="mb-8 text-muted-foreground">Save your addresses and see your orders in one place.</p>
+        <RenderParams />
+        <CreateAccountForm />
+      </div>
     </div>
   )
 }

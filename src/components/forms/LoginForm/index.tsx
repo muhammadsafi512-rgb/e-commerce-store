@@ -50,9 +50,9 @@ export const LoginForm: React.FC = () => {
   )
 
   return (
-    <form className="" onSubmit={handleSubmit(onSubmit)}>
-      <Message className="classes.message" error={error} />
-      <div className="flex flex-col gap-8">
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Message className="mb-6 mt-0" error={error} />
+      <div className="mb-8 flex flex-col gap-6">
         <FormItem>
           <Label htmlFor="email">Email</Label>
           <Input
@@ -73,22 +73,17 @@ export const LoginForm: React.FC = () => {
           {errors.password && <FormError message={errors.password.message} />}
         </FormItem>
 
-        <div className="text-primary/70 mb-6 prose prose-a:hover:text-primary dark:prose-invert">
-          <p>
-            Forgot your password?{' '}
-            <Link href={`/forgot-password${allParams}`}>Click here to reset it</Link>
-          </p>
-        </div>
+        <Link className="self-start text-sm text-foreground underline underline-offset-4" href={`/forgot-password${allParams}`}>
+          Forgot your password?
+        </Link>
       </div>
 
-      <div className="flex gap-4 justify-between">
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/create-account${allParams}`} className="grow max-w-[50%]">
-            Create an account
-          </Link>
-        </Button>
-        <Button className="grow" disabled={isLoading} size="lg" type="submit" variant="default">
+      <div className="flex flex-col gap-3">
+        <Button className="h-13 w-full" disabled={isLoading} type="submit">
           {isLoading ? 'Processing' : 'Continue'}
+        </Button>
+        <Button asChild className="h-13 w-full" variant="outline">
+          <Link href={`/create-account${allParams}`}>Create an account</Link>
         </Button>
       </div>
     </form>

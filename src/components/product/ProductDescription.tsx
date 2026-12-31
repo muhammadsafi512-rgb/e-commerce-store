@@ -1,92 +1,79 @@
 'use client'
-import type { Product, Variant } from '@/payload-types'
+import type { Category, Product } from '@/payload-types'
 
-import { RichText } from '@/components/RichText'
 import { AddToCart } from '@/components/Cart/AddToCart'
+import { FreeShippingNotice } from '@/components/FreeShippingNotice'
 import { Price } from '@/components/Price'
-import React, { Suspense } from 'react'
+import { RichText } from '@/components/RichText'
+import { ProductDetails } from '@/components/product/ProductDetails'
+import { StockIndicator } from '@/components/product/StockIndicator'
+import { availability, optionGroups, quantityInCart } from '@/utilities/productPage'
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import Link from 'next/link'
+import React from 'react'
 
 import { VariantSelector } from './VariantSelector'
-import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
-import { StockIndicator } from '@/components/product/StockIndicator'
+import { useSelectedVariant } from './useSelectedVariant'
 
 export function ProductDescription({ product }: { product: Product }) {
-  const { currency } = useCurrency()
-  let amount = 0,
-    lowestAmount = 0,
-    highestAmount = 0
-  const priceField = `priceIn${currency.code}` as keyof Product
-  const hasVariants = product.enableVariants && Boolean(product.variants?.docs?.length)
+  const { cart } = useCart()
+  const { selected, variants } = useSelectedVariant(product)
 
-  if (hasVariants) {
-    const priceField = `priceIn${currency.code}` as keyof Variant
-    const variantsOrderedByPrice = product.variants?.docs
-      ?.filter((variant) => variant && typeof variant === 'object')
-      .sort((a, b) => {
-        if (
-          typeof a === 'object' &&
-          typeof b === 'object' &&
-          priceField in a &&
-          priceField in b &&
-          typeof a[priceField] === 'number' &&
-          typeof b[priceField] === 'number'
-        ) {
-          return a[priceField] - b[priceField]
-        }
+  const category = product.categories?.find((c): c is Category => typeof c === 'object')
+  const price = selected ? selected.priceInUSD : product.priceInUSD
+  // With variants switched on but none available, the product's own stock means nothing.
+  const inventory = product.enableVariants ? (selected ? selected.inventory : 0) : product.inventory
+  const stock = availability(inventory, quantityInCart(cart?.items, product.id, selected?.id))
 
-        return 0
-      }) as Variant[]
+  const rows = [
+    ...(category ? [{ label: 'Category', value: category.title }] : []),
+    ...optionGroups(product.variantTypes, variants, selected).flatMap((group) => {
+      const chosen = group.choices.find((c) => c.selected)
 
-    const lowestVariant = variantsOrderedByPrice[0][priceField]
-    const highestVariant = variantsOrderedByPrice[variantsOrderedByPrice.length - 1][priceField]
-    if (
-      variantsOrderedByPrice &&
-      typeof lowestVariant === 'number' &&
-      typeof highestVariant === 'number'
-    ) {
-      lowestAmount = lowestVariant
-      highestAmount = highestVariant
-    }
-  } else if (product[priceField] && typeof product[priceField] === 'number') {
-    amount = product[priceField]
-  }
+      return chosen ? [{ label: group.label, value: chosen.label }] : []
+    }),
+    ...(selected?.sku ? [{ label: 'SKU', value: selected.sku }] : []),
+  ]
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-        <h1 className="text-2xl font-medium">{product.title}</h1>
-        <div className="uppercase font-mono">
-          {hasVariants ? (
-            <Price highestAmount={highestAmount} lowestAmount={lowestAmount} />
-          ) : (
-            <Price amount={amount} />
-          )}
-        </div>
+      <div className="flex flex-col gap-4">
+        {category ? (
+          <Link
+            className="font-heading self-start text-[13px] font-medium uppercase tracking-[0.12em] text-brand"
+            href={`/shop?category=${category.id}`}
+          >
+            {category.title}
+          </Link>
+        ) : null}
+        <h1 className="text-4xl font-light leading-tight md:text-5xl">{product.title}</h1>
+        {typeof price === 'number' ? <Price amount={price} className="text-2xl" /> : null}
       </div>
+
       {product.description ? (
-        <RichText className="" data={product.description} enableGutter={false} />
+        <RichText
+          className="text-muted-foreground"
+          data={product.description}
+          enableGutter={false}
+          enableProse={false}
+        />
       ) : null}
-      <hr />
-      {hasVariants && (
-        <>
-          <Suspense fallback={null}>
-            <VariantSelector product={product} />
-          </Suspense>
 
-          <hr />
-        </>
-      )}
-      <div className="flex items-center justify-between">
-        <Suspense fallback={null}>
-          <StockIndicator product={product} />
-        </Suspense>
-      </div>
+      <VariantSelector product={product} />
 
-      <div className="flex items-center justify-between">
-        <Suspense fallback={null}>
-          <AddToCart product={product} />
-        </Suspense>
-      </div>
+      <StockIndicator stock={stock} />
+
+      {/* The key resets the quantity when another variant is picked. */}
+      <AddToCart
+        canAdd={stock.canAdd}
+        key={selected?.id ?? 'product'}
+        product={product}
+        variant={selected}
+      />
+
+      <FreeShippingNotice className="bg-card p-5" subtotal={cart?.subtotal ?? 0} />
+
+      <ProductDetails rows={rows} />
     </div>
   )
 }

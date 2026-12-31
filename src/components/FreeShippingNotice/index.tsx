@@ -52,7 +52,7 @@ export const FreeShippingNoticeView: React.FC<Props & { settings: null | Shippin
                     'You have qualified for free shipping!'
                 ):(
                 <>
-                 Add <Price as="span" amount={progress.remainingCents} />
+                 Add <Price as="span" amount={progress.remainingCents} />{' '}
                  more for free shipping.
                 </>
             )}
@@ -72,7 +72,7 @@ export const FreeShippingNoticeView: React.FC<Props & { settings: null | Shippin
             Shipping is <Price as="span" amount={flatShippingCents} /> 
             , free from{' '}
             <Price as="span" amount={thresholdCents} />
-            , after any dicount code.
+            , after any discount code.
             </p>
         </div>
     )

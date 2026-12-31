@@ -28,7 +28,7 @@ import { stripeWebhooks } from '@/payments/stripeWebhooks'
 import { withCheckoutValidation } from '@/payments/withCheckoutValidation'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
+  return doc?.title ? `${doc.title} | Cartwright Ceramics` : 'Cartwright Ceramics'
 }
 
 const generateURL: GenerateURL<Product | Page> = ({ doc }) => {

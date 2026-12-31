@@ -1,17 +1,6 @@
 import clsx from 'clsx'
 import React from 'react'
 
-/* [
-          classes.message,
-          className,
-          error && classes.error,
-          success && classes.success,
-          warning && classes.warning,
-          !error && !success && !warning && classes.default,
-        ]
-          .filter(Boolean)
-          .join(' '), */
-
 export const Message: React.FC<{
   className?: string
   error?: React.ReactNode
@@ -25,11 +14,11 @@ export const Message: React.FC<{
     return (
       <div
         className={clsx(
-          'p-4 my-8 rounded-lg',
+          'my-8 border p-4 text-sm',
           {
-            'bg-success ': Boolean(success),
-            ' bg-warning': Boolean(warning),
-            'bg-error': Boolean(error),
+            'border-brand text-brand': Boolean(success),
+            'border-warning text-warning': Boolean(warning),
+            'border-error text-error': Boolean(error),
           },
           className,
         )}

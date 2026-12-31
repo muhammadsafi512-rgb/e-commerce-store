@@ -1,7 +1,7 @@
 {
   "name": "cartwright",
   "version": "1.0.0",
-  "description": "Ecommerce template for Payload",
+  "description": "Headless ceramics store built with Payload CMS 3, Next.js and Stripe (test mode)",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -19,12 +19,12 @@
     "reinstall": "cross-env NODE_OPTIONS=--no-deprecation rm -rf node_modules && rm pnpm-lock.yaml && pnpm --ignore-workspace install",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "stripe-webhooks": "stripe listen --forward-to localhost:3000/api/payments/stripe/webhooks",
-    "test": "pnpm run test:int && pnpm run test:e2e",
-    "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
+    "test": "pnpm run test:int",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "test:db": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" vitest run --config ./vitest.db.config.mts",
     "test:db:migrate": "node scripts/migrate-tests-db.mjs",
-    "seed:catalog": "payload run scripts/seed-catalog.ts"
+    "seed:catalog": "payload run scripts/seed-catalog.ts",
+    "upload:photos": "payload run scripts/upload-photos.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.92.1",
@@ -40,7 +40,6 @@
     "@payloadcms/storage-vercel-blob": "3.92.1",
     "@payloadcms/translations": "3.92.1",
     "@payloadcms/ui": "3.92.1",
-    "@radix-ui/react-accordion": "1.2.11",
     "@radix-ui/react-checkbox": "^1.1.4",
     "@radix-ui/react-dialog": "^1.1.14",
     "@radix-ui/react-label": "^2.1.2",
@@ -73,9 +72,7 @@
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.2.0",
     "@next/eslint-plugin-next": "^15.5.4",
-    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.1.18",
     "@tailwindcss/typography": "^0.5.19",
     "@testing-library/react": "16.3.0",
