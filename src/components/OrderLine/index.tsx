@@ -19,7 +19,7 @@ export const OrderLine: React.FC<Props> = ({ line, currencyCode }) => {
   const { lineTotal, product, quantity, sku, title, unitPrice, variant, variantTitle } = line
 
   if (!title) {
-    return <p className="text-primary/50">This item is no longer available.</p>
+    return <p className="text-muted-foreground">This item is no longer available.</p>
   }
 
   const metaImage =
@@ -53,26 +53,22 @@ export const OrderLine: React.FC<Props> = ({ line, currencyCode }) => {
     : null
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="flex items-stretch justify-stretch h-20 w-20 p-2 rounded-lg border shrink-0">
-        <div className="relative w-full h-full">
-          {image && typeof image === 'object' && (
-            <Media className="" fill imgClassName="rounded-lg object-cover" resource={image} />
-          )}
-        </div>
+    <div className="flex items-start gap-4">
+      <div className="relative size-20 shrink-0 overflow-hidden bg-card">
+        {image && typeof image === 'object' && (
+          <Media className="" fill imgClassName="object-cover" resource={image} />
+        )}
       </div>
 
-      <div className="flex grow justify-between items-center gap-4">
+      <div className="flex min-w-0 grow items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="font-medium text-lg">{href ? <Link href={href}>{title}</Link> : title}</p>
-          {variantTitle && (
-            <p className="text-sm font-mono text-primary/50 tracking-widest">{variantTitle}</p>
-          )}
-          {sku && <p className="text-xs font-mono text-primary/50 tracking-widest">SKU {sku}</p>}
-          <p className="text-sm">
-            {quantity !== null ? `x${quantity}` : null}
+          <p className="leading-tight">{href ? <Link href={href}>{title}</Link> : title}</p>
+          {variantTitle && <p className="text-sm text-muted-foreground">{variantTitle}</p>}
+          {sku && <p className="text-xs text-muted-foreground">SKU {sku}</p>}
+          <p className="text-sm text-muted-foreground">
+            {quantity !== null ? `Qty ${quantity}` : null}
             {quantity !== null && quantity > 1 && unitPrice !== null && (
-              <span className="text-primary/50">
+              <span>
                 {' · '}
                 <Price as="span" amount={unitPrice} currencyCode={currencyCode} /> each
               </span>
@@ -81,9 +77,12 @@ export const OrderLine: React.FC<Props> = ({ line, currencyCode }) => {
         </div>
 
         {lineTotal !== null && (
-          <div className="text-right">
-            <Price className="font-medium text-lg" amount={lineTotal} currencyCode={currencyCode} />
-          </div>
+          <Price
+            as="span"
+            className="text-sm font-medium"
+            amount={lineTotal}
+            currencyCode={currencyCode}
+          />
         )}
       </div>
     </div>

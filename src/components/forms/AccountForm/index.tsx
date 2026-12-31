@@ -89,27 +89,12 @@ export const AccountForm: React.FC = () => {
   }, [user, router, reset, changePassword])
 
   return (
-    <form className="max-w-xl" onSubmit={handleSubmit(onSubmit)}>
+    <form className="max-w-md" onSubmit={handleSubmit(onSubmit)}>
       {!changePassword ? (
         <Fragment>
-          <div className="prose dark:prose-invert mb-8">
-            <p className="">
-              {'Change your account details below, or '}
-              <Button
-                className="px-0 text-inherit underline hover:cursor-pointer"
-                onClick={() => setChangePassword(!changePassword)}
-                type="button"
-                variant="link"
-              >
-                click here
-              </Button>
-              {' to change your password.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-8 mb-8">
+          <div className="mb-8 flex flex-col gap-6">
             <FormItem>
-              <Label htmlFor="email" className="mb-2">
+              <Label htmlFor="email">
                 Email Address
               </Label>
               <Input
@@ -121,7 +106,7 @@ export const AccountForm: React.FC = () => {
             </FormItem>
 
             <FormItem>
-              <Label htmlFor="name" className="mb-2">
+              <Label htmlFor="name">
                 Name
               </Label>
               <Input
@@ -135,24 +120,9 @@ export const AccountForm: React.FC = () => {
         </Fragment>
       ) : (
         <Fragment>
-          <div className="prose dark:prose-invert mb-8">
-            <p>
-              {'Change your password below, or '}
-              <Button
-                className="px-0 text-inherit underline hover:cursor-pointer"
-                onClick={() => setChangePassword(!changePassword)}
-                type="button"
-                variant="link"
-              >
-                cancel
-              </Button>
-              .
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-8 mb-8">
+          <div className="mb-8 flex flex-col gap-6">
             <FormItem>
-              <Label htmlFor="password" className="mb-2">
+              <Label htmlFor="password">
                 New password
               </Label>
               <Input
@@ -164,7 +134,7 @@ export const AccountForm: React.FC = () => {
             </FormItem>
 
             <FormItem>
-              <Label htmlFor="passwordConfirm" className="mb-2">
+              <Label htmlFor="passwordConfirm">
                 Confirm password
               </Label>
               <Input
@@ -180,13 +150,22 @@ export const AccountForm: React.FC = () => {
           </div>
         </Fragment>
       )}
-      <Button disabled={isLoading || isSubmitting || !isDirty} type="submit" variant="default">
-        {isLoading || isSubmitting
-          ? 'Processing'
-          : changePassword
-            ? 'Change Password'
-            : 'Update Account'}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button disabled={isLoading || isSubmitting || !isDirty} type="submit">
+          {isLoading || isSubmitting
+            ? 'Processing'
+            : changePassword
+              ? 'Change Password'
+              : 'Update Account'}
+        </Button>
+        <button
+          className="cursor-pointer text-sm underline underline-offset-4"
+          onClick={() => setChangePassword(!changePassword)}
+          type="button"
+        >
+          {changePassword ? 'Cancel' : 'Change password'}
+        </button>
+      </div>
     </form>
   )
 }

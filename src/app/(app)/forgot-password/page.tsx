@@ -7,8 +7,10 @@ import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
 
 export default async function ForgotPasswordPage() {
   return (
-    <div className="container py-16">
-      <ForgotPasswordForm />
+    <div className="container flex min-h-[60vh] justify-center pb-20 pt-12">
+      <div className="w-full max-w-md">
+        <ForgotPasswordForm />
+      </div>
     </div>
   )
 }

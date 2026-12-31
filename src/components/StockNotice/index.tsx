@@ -16,7 +16,7 @@ export const    StockNotice: React.FC<Props> = ({ availability, className }) => 
 
     return (
         <p
-          className={['text-sm font-medium text-red-600 dark:text-red-400', className]
+          className={['text-sm font-medium text-error', className]
             .filter(Boolean).join(' ')}
             data-testid="stock-notice"
             role="status"

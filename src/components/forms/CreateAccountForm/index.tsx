@@ -75,19 +75,12 @@ export const CreateAccountForm: React.FC = () => {
   )
 
   return (
-    <form className="max-w-lg py-4" onSubmit={handleSubmit(onSubmit)}>
-      <div className="prose dark:prose-invert mb-6">
-        <p>
-          {`This is where new customers can signup and create a new account. To manage all users, `}
-          <Link href="/admin/collections/users">login to the admin dashboard</Link>.
-        </p>
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Message className="mb-6 mt-0" error={error} />
 
-      <Message error={error} />
-
-      <div className="flex flex-col gap-8 mb-8">
+      <div className="mb-8 flex flex-col gap-6">
         <FormItem>
-          <Label htmlFor="email" className="mb-2">
+          <Label htmlFor="email">
             Email Address
           </Label>
           <Input
@@ -99,7 +92,7 @@ export const CreateAccountForm: React.FC = () => {
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="password" className="mb-2">
+          <Label htmlFor="password">
             New password
           </Label>
           <Input
@@ -111,7 +104,7 @@ export const CreateAccountForm: React.FC = () => {
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="passwordConfirm" className="mb-2">
+          <Label htmlFor="passwordConfirm">
             Confirm Password
           </Label>
           <Input
@@ -125,16 +118,16 @@ export const CreateAccountForm: React.FC = () => {
           {errors.passwordConfirm && <FormError message={errors.passwordConfirm.message} />}
         </FormItem>
       </div>
-      <Button disabled={loading} type="submit" variant="default">
+      <Button className="h-13 w-full" disabled={loading} type="submit">
         {loading ? 'Processing' : 'Create Account'}
       </Button>
 
-      <div className="prose dark:prose-invert mt-8">
-        <p>
-          {'Already have an account? '}
-          <Link href={`/login${allParams}`}>Login</Link>
-        </p>
-      </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link className="text-foreground underline underline-offset-4" href={`/login${allParams}`}>
+          Log in
+        </Link>
+      </p>
     </form>
   )
 }

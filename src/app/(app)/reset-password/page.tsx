@@ -12,8 +12,10 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
   const { token } = await searchParams
 
   return (
-    <div className="container py-16">
-      <ResetPasswordForm token={typeof token === 'string' ? token : ''} />
+    <div className="container flex min-h-[60vh] justify-center pb-20 pt-12">
+      <div className="w-full max-w-md">
+        <ResetPasswordForm token={typeof token === 'string' ? token : ''} />
+      </div>
     </div>
   )
 }

@@ -20,17 +20,15 @@ export default async function AddressesPage() {
   }
 
   return (
-    <>
-      <div className="border p-8 rounded-lg bg-primary-foreground">
-        <h1 className="text-3xl font-medium mb-8">Addresses</h1>
+    <div>
+      <h1 className="mb-8 text-4xl font-light">Addresses</h1>
 
-        <div className="mb-8">
-          <AddressListing />
-        </div>
-
-        <CreateAddressModal />
+      <div className="mb-8">
+        <AddressListing />
       </div>
-    </>
+
+      <CreateAddressModal />
+    </div>
   )
 }
 

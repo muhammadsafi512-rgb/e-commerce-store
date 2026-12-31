@@ -18,14 +18,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
-import { useTheme } from '@/providers/Theme'
 import { Elements } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { cssVariables } from '@/cssVariables'
 import { CheckoutForm } from '@/components/forms/CheckoutForm'
 import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
 import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
@@ -80,12 +78,14 @@ const readPricing = (value: unknown): null | Pricing => {
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
 const stripe = loadStripe(apiKey)
 
+const sectionTitle =
+  'font-heading mb-5 border-b pb-3 text-[13px] font-medium uppercase tracking-[0.12em]'
+
 export const CheckoutPage: React.FC = () => {
   const { user } = useAuth()
   const router = useRouter()
   const { cart, refreshCart } = useCart()
   const [error, setError] = useState<null | string>(null)
-  const { theme } = useTheme()
   /**
    * State to manage the email input for guest checkout.
    */
@@ -225,10 +225,8 @@ export const CheckoutPage: React.FC = () => {
 
   if (cartIsEmpty && isProcessingPayment) {
     return (
-      <div className="py-12 w-full items-center justify-center">
-        <div className="prose dark:prose-invert text-center max-w-none self-center mb-8">
-          <p>Processing your payment...</p>
-        </div>
+      <div className="flex w-full flex-col items-center gap-6 py-12">
+        <p className="text-2xl font-light">Processing your payment...</p>
         <LoadingSpinner />
       </div>
     )
@@ -236,49 +234,47 @@ export const CheckoutPage: React.FC = () => {
 
   if (cartIsEmpty) {
     return (
-      <div className="prose dark:prose-invert py-12 w-full items-center">
-        <p>Your cart is empty.</p>
-        <Link href="/search">Continue shopping?</Link>
+      <div className="flex flex-col items-start gap-6 py-6">
+        <p className="text-muted-foreground">Your cart is empty.</p>
+        <Button asChild>
+          <Link href="/shop">Continue shopping</Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col items-stretch justify-stretch my-8 md:flex-row grow gap-10 md:gap-6 lg:gap-8">
-      <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
-        <h2 className="font-medium text-3xl">Contact</h2>
-        {!user && (
-          <div className=" bg-accent dark:bg-black rounded-lg p-4 w-full flex items-center">
-            <div className="prose dark:prose-invert">
-              <Button asChild className="no-underline text-inherit" variant="outline">
-                <Link href="/login">Log in</Link>
-              </Button>
-              <p className="mt-0">
-                <span className="mx-2">or</span>
-                <Link href="/create-account">create an account</Link>
-              </p>
-            </div>
-          </div>
-        )}
-        {user ? (
-          <div className="bg-accent dark:bg-card rounded-lg p-4 ">
-            <div>
-              <p>{user.email}</p>{' '}
-              <p>
+    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_26rem] xl:gap-20">
+      <div className="flex min-w-0 flex-col gap-12">
+        <section>
+          <h2 className={sectionTitle}>Contact</h2>
+
+          {user ? (
+            <div className="flex flex-col gap-1">
+              <p>{user.email}</p>
+              <p className="text-sm text-muted-foreground">
                 Not you?{' '}
-                <Link className="underline" href="/logout">
+                <Link className="text-foreground underline underline-offset-4" href="/logout">
                   Log out
                 </Link>
               </p>
             </div>
-          </div>
-        ) : (
-          <div className="bg-accent dark:bg-black rounded-lg p-4 ">
-            <div>
-              <p className="mb-4">Enter your email to checkout as a guest.</p>
+          ) : (
+            <div className="flex max-w-md flex-col gap-6">
+              <p className="text-sm text-muted-foreground">
+                Check out as a guest with your email, or{' '}
+                <Link className="text-foreground underline underline-offset-4" href="/login">
+                  log in
+                </Link>{' '}
+                or{' '}
+                <Link className="text-foreground underline underline-offset-4" href="/create-account">
+                  create an account
+                </Link>
+                .
+              </p>
 
-              <FormItem className="mb-6">
-                <Label htmlFor="email">Email Address</Label>
+              <FormItem>
+                <Label htmlFor="email">Email address</Label>
                 <Input
                   disabled={!emailEditable}
                   id="email"
@@ -290,67 +286,68 @@ export const CheckoutPage: React.FC = () => {
               </FormItem>
 
               <Button
+                className="self-start"
                 disabled={!email || !emailEditable}
                 onClick={(e) => {
                   e.preventDefault()
                   setEmailEditable(false)
                 }}
-                variant="default"
+                variant="outline"
               >
                 Continue as guest
               </Button>
             </div>
-          </div>
-        )}
+          )}
+        </section>
 
-        <h2 className="font-medium text-3xl">Address</h2>
+        <section className="flex flex-col items-start gap-6">
+          <h2 className={`${sectionTitle} !mb-0 w-full`}>Address</h2>
 
-        {billingAddress ? (
-          <div>
-            <AddressItem
-              actions={
-                <Button
-                  variant={'outline'}
-                  disabled={Boolean(paymentData)}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setBillingAddress(undefined)
-                  }}
-                >
-                  Remove
-                </Button>
-              }
-              address={billingAddress}
+          {billingAddress ? (
+            <div className="w-full border p-5 text-sm">
+              <AddressItem
+                actions={
+                  <Button
+                    variant={'outline'}
+                    disabled={Boolean(paymentData)}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setBillingAddress(undefined)
+                    }}
+                  >
+                    Remove
+                  </Button>
+                }
+                address={billingAddress}
+              />
+            </div>
+          ) : user ? (
+            <CheckoutAddresses heading="Billing address" setAddress={setBillingAddress} />
+          ) : (
+            <CreateAddressModal
+              disabled={!email || Boolean(emailEditable)}
+              callback={(address) => {
+                setBillingAddress(address)
+              }}
+              skipSubmission={true}
             />
+          )}
+
+          <div className="flex items-center gap-3">
+            <Checkbox
+              id="shippingTheSameAsBilling"
+              checked={billingAddressSameAsShipping}
+              disabled={Boolean(paymentData || (!user && (!email || Boolean(emailEditable))))}
+              onCheckedChange={(state) => {
+                setBillingAddressSameAsShipping(state as boolean)
+              }}
+            />
+            <Label htmlFor="shippingTheSameAsBilling">Shipping is the same as billing</Label>
           </div>
-        ) : user ? (
-          <CheckoutAddresses heading="Billing address" setAddress={setBillingAddress} />
-        ) : (
-          <CreateAddressModal
-            disabled={!email || Boolean(emailEditable)}
-            callback={(address) => {
-              setBillingAddress(address)
-            }}
-            skipSubmission={true}
-          />
-        )}
 
-        <div className="flex gap-4 items-center">
-          <Checkbox
-            id="shippingTheSameAsBilling"
-            checked={billingAddressSameAsShipping}
-            disabled={Boolean(paymentData || (!user && (!email || Boolean(emailEditable))))}
-            onCheckedChange={(state) => {
-              setBillingAddressSameAsShipping(state as boolean)
-            }}
-          />
-          <Label htmlFor="shippingTheSameAsBilling">Shipping is the same as billing</Label>
-        </div>
-
-        {!billingAddressSameAsShipping && (
-          <>
-            {shippingAddress ? (
-              <div>
+          {!billingAddressSameAsShipping &&
+            (shippingAddress ? (
+              <div className="w-full border p-5 text-sm">
                 <AddressItem
                   actions={
                     <Button
@@ -381,54 +378,55 @@ export const CheckoutPage: React.FC = () => {
                 disabled={!email || Boolean(emailEditable)}
                 skipSubmission={true}
               />
+            ))}
+        </section>
+
+        {!paymentData && (
+          <section className="flex flex-col gap-6">
+            <FormItem className="max-w-md">
+              <Label htmlFor="discountCode">Discount code (optional)</Label>
+              <Input
+                autoComplete="off"
+                id="discountCode"
+                maxLength={32}
+                name="discountCode"
+                onChange={(e) => setDiscountCode(e.target.value)}
+                value={discountCode}
+              />
+            </FormItem>
+
+            {stockProblem && (
+              <p className="text-sm font-medium text-error" role="status">
+                Some items in your cart are sold out or short on stock. Check the marked items in
+                your cart, then go to payment.
+              </p>
             )}
-          </>
-        )}
 
-        {!paymentData && (
-          <FormItem className="max-w-sm">
-            <Label htmlFor="discountCode">Discount code (optional)</Label>
-            <Input
-              autoComplete="off"
-              id="discountCode"
-              maxLength={32}
-              name="discountCode"
-              onChange={(e) => setDiscountCode(e.target.value)}
-              value={discountCode}
-            />
-          </FormItem>
-        )}
-
-        {!paymentData && stockProblem && (
-          <p className="text-sm font-medium text-red-600 dark:text-red-400" role="status">
-            Some items in your cart are sold out or short on stock. Check the marked items in
-            your cart, then go to payment.
-          </p>
-        )}
-
-        {!paymentData && (
-          <Button
-            className="self-start"
-            disabled={!canGoToPayment}
-            onClick={(e) => {
-              e.preventDefault()
-              void initiatePaymentIntent('stripe')
-            }}
-          >
-            Go to payment
-          </Button>
+            <Button
+              className="h-13 w-full"
+              disabled={!canGoToPayment}
+              onClick={(e) => {
+                e.preventDefault()
+                void initiatePaymentIntent('stripe')
+              }}
+            >
+              Go to payment
+            </Button>
+          </section>
         )}
 
         {!paymentData?.['clientSecret'] && error && (
-          <div className="my-8">
-            <Message error={error} />
+          <div className="flex flex-col items-start gap-4">
+            <p className="w-full border border-error p-4 text-sm text-error" role="alert">
+              {error}
+            </p>
 
             <Button
               onClick={(e) => {
                 e.preventDefault()
                 router.refresh()
               }}
-              variant="default"
+              variant="outline"
             >
               Try again
             </Button>
@@ -438,143 +436,148 @@ export const CheckoutPage: React.FC = () => {
         <Suspense fallback={<React.Fragment />}>
           {/* @ts-ignore */}
           {paymentData && paymentData?.['clientSecret'] && (
-            <div className="pb-16">
-              <h2 className="font-medium text-3xl">Payment</h2>
-              {error && <p>{`Error: ${error}`}</p>}
+            <section>
+              <h2 className={sectionTitle}>Payment</h2>
+              {error && <p className="mb-4 text-sm text-error">{`Error: ${error}`}</p>}
               <Elements
                 options={{
                   appearance: {
                     theme: 'stripe',
                     variables: {
-                      borderRadius: '6px',
-                      colorPrimary: '#858585',
+                      borderRadius: '0px',
+                      colorBackground: '#fafaf8',
+                      colorDanger: '#a33a2a',
+                      colorPrimary: '#1f1f1d',
+                      colorText: '#1f1f1d',
+                      colorTextPlaceholder: '#6b6a65',
+                      fontFamily: 'Karla, sans-serif',
+                      fontSizeBase: '16px',
                       gridColumnSpacing: '20px',
                       gridRowSpacing: '20px',
-                      colorBackground: theme === 'dark' ? '#0a0a0a' : cssVariables.colors.base0,
-                      colorDanger: cssVariables.colors.error500,
-                      colorDangerText: cssVariables.colors.error500,
-                      colorIcon:
-                        theme === 'dark' ? cssVariables.colors.base0 : cssVariables.colors.base1000,
-                      colorText: theme === 'dark' ? '#858585' : cssVariables.colors.base1000,
-                      colorTextPlaceholder: '#858585',
-                      fontFamily: 'Geist, sans-serif',
-                      fontSizeBase: '16px',
-                      fontWeightBold: '600',
-                      fontWeightNormal: '500',
                       spacingUnit: '4px',
                     },
                   },
                   clientSecret: paymentData['clientSecret'] as string,
+                  // The card fields are in Stripe's own frame, which needs the font itself.
+                  fonts: [
+                    { cssSrc: 'https://fonts.googleapis.com/css2?family=Karla:wght@400;500' },
+                  ],
                 }}
                 stripe={stripe}
               >
-                <div className="flex flex-col gap-8">
+                <div className="flex flex-col gap-4">
                   <CheckoutForm
                     customerEmail={email}
                     billingAddress={billingAddress}
                     setProcessingPayment={setProcessingPayment}
                   />
-                  <Button
-                    variant="ghost"
-                    className="self-start"
-                    onClick={() => setPaymentData(null)}
-                  >
+                  <Button variant="ghost" className="self-center" onClick={() => setPaymentData(null)}>
                     Cancel payment
                   </Button>
+                  <p className="text-center text-xs text-muted-foreground">
+                    Demo store in Stripe test mode. No real charges.
+                  </p>
                 </div>
               </Elements>
-            </div>
+            </section>
           )}
         </Suspense>
       </div>
 
-      {!cartIsEmpty && (
-        <div className="basis-full lg:basis-1/3 lg:pl-8 p-8 border-none bg-primary/5 flex flex-col gap-8 rounded-lg">
-          <h2 className="text-3xl font-medium">Your cart</h2>
+      <aside className="bg-card p-6 lg:sticky lg:top-6 lg:p-8">
+        <h2 className={sectionTitle}>Your order</h2>
+
+        <ul className="border-b">
           {cart?.items?.map((item, index) => {
-            if (typeof item.product === 'object' && item.product) {
-              const {
-                product,
-                product: { meta, title, gallery },
-                quantity,
-                variant,
-              } = item
+            if (typeof item.product !== 'object' || !item.product || !item.quantity) return null
 
-              if (!quantity) return null
+            const {
+              product,
+              product: { meta, title, gallery },
+              quantity,
+              variant,
+            } = item
 
-              let image = gallery?.[0]?.image || meta?.image
-              let price = product?.priceInUSD
+            let image = gallery?.[0]?.image || meta?.image
+            let price = product?.priceInUSD
 
-              const isVariant = Boolean(variant) && typeof variant === 'object'
+            const isVariant = Boolean(variant) && typeof variant === 'object'
 
-              if (isVariant) {
-                price = variant?.priceInUSD
+            if (isVariant) {
+              price = variant?.priceInUSD
 
-                const imageVariant = product.gallery?.find((item: GalleryItem) => {
-                  if (!item.variantOption) return false
-                  const variantOptionID =
-                    typeof item.variantOption === 'object'
-                      ? item.variantOption.id
-                      : item.variantOption
+              const imageVariant = product.gallery?.find((item: GalleryItem) => {
+                if (!item.variantOption) return false
+                const variantOptionID =
+                  typeof item.variantOption === 'object'
+                    ? item.variantOption.id
+                    : item.variantOption
 
-                  const hasMatch = variant?.options?.some((option: VariantOptionRef) => {
-                    if (typeof option === 'object') return option.id === variantOptionID
-                    else return option === variantOptionID
-                  })
-
-                  return hasMatch
+                const hasMatch = variant?.options?.some((option: VariantOptionRef) => {
+                  if (typeof option === 'object') return option.id === variantOptionID
+                  else return option === variantOptionID
                 })
 
-                if (imageVariant && typeof imageVariant.image !== 'string') {
-                  image = imageVariant.image
-                }
+                return hasMatch
+              })
+
+              if (imageVariant && typeof imageVariant.image !== 'string') {
+                image = imageVariant.image
               }
-
-              return (
-                <div className="flex items-start gap-4" key={index}>
-                  <div className="flex items-stretch justify-stretch h-20 w-20 p-2 rounded-lg border">
-                    <div className="relative w-full h-full">
-                      {image && typeof image !== 'string' && (
-                        <Media className="" fill imgClassName="rounded-lg" resource={image} />
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex grow justify-between items-center">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-medium text-lg">{title}</p>
-                      {variant && typeof variant === 'object' && (
-                        <p className="text-sm font-mono text-primary/50 tracking-widest">
-                          {variant.options
-                            ?.map((option: VariantOptionRef) => {
-                              if (typeof option === 'object') return option.label
-                              return null
-                            })
-                            .join(', ')}
-                        </p>
-                      )}
-                      <div>
-                        {'x'}
-                        {quantity}
-                      </div>
-                      <StockNotice availability={stock[index]} />
-                    </div>
-
-                    {typeof price === 'number' && <Price amount={price} />}
-                  </div>
-                </div>
-              )
             }
-            return null
+
+            return (
+              <li className="flex gap-4 pb-5" key={index}>
+                <div className="relative size-20 flex-none overflow-hidden bg-background">
+                  {image && typeof image === 'object' && (
+                    <Media
+                      fill
+                      htmlElement={null}
+                      imgClassName="object-cover"
+                      resource={image}
+                      size="80px"
+                    />
+                  )}
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="leading-tight">{title}</p>
+                    {typeof price === 'number' && (
+                      <Price amount={price * quantity} as="span" className="text-sm font-medium" />
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {[
+                      variant && typeof variant === 'object'
+                        ? variant.options
+                            ?.map((option: VariantOptionRef) =>
+                              typeof option === 'object' ? option.label : null,
+                            )
+                            .filter(Boolean)
+                            .join(', ')
+                        : null,
+                      `Qty ${quantity}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <StockNotice availability={stock[index]} />
+                </div>
+              </li>
+            )
           })}
-          <hr />
+        </ul>
+
+        <div className="flex flex-col gap-3 py-5 text-sm">
           {pricing ? (
             <>
-              <div className="flex justify-between items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span>Subtotal</span>
                 <Price amount={pricing.subtotal} />
               </div>
               {pricing.discountCode && (
-                <div className="flex justify-between items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span>Discount ({pricing.discountCode})</span>
                   <span className="flex items-center">
                     <span>-</span>
@@ -582,7 +585,7 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                 </div>
               )}
-              <div className="flex justify-between items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span>Shipping</span>
                 {pricing.shippingTotal === 0 ? (
                   <span>Free</span>
@@ -592,20 +595,21 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="flex flex-col gap-3">
+            <>
               <FreeShippingNotice subtotal={cart.subtotal} />
-              <p className="text-sm text-primary/50">Shipping is added when you go to payment.</p>
-            </div>
+              <p className="text-muted-foreground">Shipping is added when you go to payment.</p>
+            </>
           )}
-          <div className="flex justify-between items-center gap-2">
-            <span className="uppercase">Total</span>{' '}
-            <Price
-              className="text-3xl font-medium"
-              amount={pricing ? pricing.total : cart.subtotal || 0}
-            />
-          </div>
         </div>
-      )}
+
+        <div className="flex items-center justify-between gap-2 border-t pt-5">
+          <span>Total</span>
+          <Price
+            className="text-2xl font-medium"
+            amount={pricing ? pricing.total : cart.subtotal || 0}
+          />
+        </div>
+      </aside>
     </div>
   )
 }

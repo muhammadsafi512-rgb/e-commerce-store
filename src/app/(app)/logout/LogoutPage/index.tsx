@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/providers/Auth'
 import Link from 'next/link'
 import React, { Fragment, useEffect, useState } from 'react'
@@ -25,18 +26,17 @@ export const LogoutPage: React.FC = () => {
   return (
     <Fragment>
       {(error || success) && (
-        <div className="prose dark:prose-invert">
-          <h1>{error || success}</h1>
-          <p>
-            What would you like to do next?
-            <Fragment>
-              {' '}
-              <Link href="/search">Click here</Link>
-              {` to shop.`}
-            </Fragment>
-            {` To log back in, `}
-            <Link href="/login">click here</Link>.
-          </p>
+        <div>
+          <h1 className="mb-3 text-4xl font-light">{error || success}</h1>
+          <p className="mb-8 text-muted-foreground">What would you like to do next?</p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <Link href="/shop">Continue shopping</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/login">Log in again</Link>
+            </Button>
+          </div>
         </div>
       )}
     </Fragment>

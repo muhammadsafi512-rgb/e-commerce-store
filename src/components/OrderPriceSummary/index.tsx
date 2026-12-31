@@ -16,7 +16,7 @@ export const OrderPriceSummary: React.FC<Props> = ({ breakdown, currencyCode }) 
   const { discountCode, discountTotal, shippingTotal, subtotal, total } = breakdown
 
   return (
-    <div className="flex flex-col gap-2 sm:ml-auto sm:w-full sm:max-w-sm">
+    <div className="flex flex-col gap-3 text-sm">
       <div className="flex justify-between items-center gap-2">
         <span>Subtotal</span>
         <Price as="span" amount={subtotal} currencyCode={currencyCode} />
@@ -41,12 +41,12 @@ export const OrderPriceSummary: React.FC<Props> = ({ breakdown, currencyCode }) 
         )}
       </div>
 
-      <hr />
+      <hr className="my-1" />
 
       <div className="flex justify-between items-center gap-2">
-        <span className="uppercase">Total</span>
-        <Price as="span" className="text-xl font-medium" amount={total} currencyCode={currencyCode} />
+        <span className="text-base">Total</span>
+        <Price as="span" className="text-2xl font-medium" amount={total} currencyCode={currencyCode} />
       </div>
     </div>
   )
-}   
+}

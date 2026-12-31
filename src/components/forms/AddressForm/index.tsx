@@ -82,7 +82,7 @@ export const AddressForm: React.FC<Props> = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="flex flex-col gap-4 mb-8">
+      <div className="mb-8 flex flex-col gap-5">
         <div className="flex flex-col md:flex-row gap-4">
           <FormItem className="shrink">
             <Label htmlFor="title">Title</Label>
@@ -220,7 +220,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
       </div>
 
-      <Button type="submit">Submit</Button>
+      <Button className="h-13 w-full" type="submit">
+        {skipSubmission ? 'Use this address' : 'Save address'}
+      </Button>
     </form>
   )
 }

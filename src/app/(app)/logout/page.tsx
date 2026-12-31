@@ -7,7 +7,7 @@ import { LogoutPage } from './LogoutPage'
 
 export default async function Logout() {
   return (
-    <div className="container max-w-lg my-16">
+    <div className="container flex min-h-[60vh] max-w-lg flex-col pb-20 pt-12">
       <LogoutPage />
     </div>
   )

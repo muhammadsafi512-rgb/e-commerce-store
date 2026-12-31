@@ -46,10 +46,10 @@ export const ResetPasswordForm: React.FC<{ token: string }> = ({ token }) => {
 
   if (!token || failure === 'link') {
     return (
-      <div className="max-w-lg">
-        <h1 className="text-xl mb-4">Link not valid</h1>
-        <p className="mb-8">This password reset link is invalid, already used or expired.</p>
-        <Button asChild variant="default">
+      <div>
+        <h1 className="mb-3 text-4xl font-light">Link not valid</h1>
+        <p className="mb-8 text-muted-foreground">This password reset link is invalid, already used or expired.</p>
+        <Button asChild className="h-13 w-full">
           <Link href="/forgot-password">Request a new link</Link>
         </Button>
       </div>
@@ -57,17 +57,17 @@ export const ResetPasswordForm: React.FC<{ token: string }> = ({ token }) => {
   }
 
   return (
-    <form className="max-w-lg" onSubmit={handleSubmit(onSubmit)}>
-      <h1 className="text-xl mb-4">Choose a new password</h1>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <h1 className="mb-3 text-4xl font-light">Choose a new password</h1>
 
       <Message
-        className="mb-8"
+        className="mb-6 mt-0"
         error={failure ? 'Your password could not be changed. Please try again.' : null}
       />
 
-      <div className="flex flex-col gap-8 mb-8">
+      <div className="my-8 flex flex-col gap-6">
         <FormItem>
-          <Label htmlFor="password" className="mb-2">
+          <Label htmlFor="password">
             New password
           </Label>
           <Input
@@ -86,7 +86,7 @@ export const ResetPasswordForm: React.FC<{ token: string }> = ({ token }) => {
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="passwordConfirm" className="mb-2">
+          <Label htmlFor="passwordConfirm">
             Confirm password
           </Label>
           <Input
@@ -102,7 +102,7 @@ export const ResetPasswordForm: React.FC<{ token: string }> = ({ token }) => {
         </FormItem>
       </div>
 
-      <Button disabled={isSubmitting} type="submit" variant="default">
+      <Button className="h-13 w-full" disabled={isSubmitting} type="submit">
         {isSubmitting ? 'Saving' : 'Change password'}
       </Button>
     </form>

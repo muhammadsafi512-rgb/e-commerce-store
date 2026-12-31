@@ -40,9 +40,9 @@ export const CheckoutAddresses: React.FC<Props> = ({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col items-start gap-5">
       <div>
-        <h3 className="text-xl font-medium mb-2">{heading}</h3>
+        <h3 className="mb-2 font-medium">{heading}</h3>
         <p className="text-muted-foreground">{description}</p>
       </div>
       <AddressesModal setAddress={setAddress} />

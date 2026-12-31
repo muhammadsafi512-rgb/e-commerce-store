@@ -2,7 +2,6 @@ import type { Order } from '@/payload-types'
 import type { Metadata } from 'next'
 
 import { Price } from '@/components/Price'
-import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import Link from 'next/link'
@@ -18,6 +17,9 @@ import { AddressItem } from '@/components/addresses/AddressItem'
 import { buildOrderSummary } from '@/pricing/orderSummary'
 
 export const dynamic = 'force-dynamic'
+
+const sectionTitle =
+  'font-heading mb-4 border-b pb-3 text-[13px] font-medium uppercase tracking-[0.12em]'
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -124,80 +126,72 @@ export default async function Order({ params, searchParams }: PageProps) {
   const currencyCode = order.currency ?? undefined
 
   return (
-    <div className="">
-      <div className="flex gap-8 justify-between items-center mb-6">
-        {user ? (
-          <div className="flex gap-4">
-            <Button asChild variant="ghost">
-              <Link href="/orders">
-                <ChevronLeftIcon />
-                All orders
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          <div></div>
-        )}
+    <div className="w-full">
+      {user && (
+        <Link
+          className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          href="/orders"
+        >
+          <ChevronLeftIcon className="size-4" />
+          All orders
+        </Link>
+      )}
 
-        <h1 className="text-sm uppercase font-mono px-2 bg-primary/10 rounded tracking-[0.07em]">
-          <span className="">{`Order #${order.id}`}</span>
-        </h1>
+      <div className="mb-10 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="text-4xl font-light">{`Order #${order.id}`}</h1>
+          {order.status && <OrderStatus status={order.status} />}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Placed on{' '}
+          <time dateTime={order.createdAt}>
+            {formatDateTime({ date: order.createdAt, format: 'MMMM dd, yyyy' })}
+          </time>
+        </p>
       </div>
 
-      <div className="bg-card border rounded-lg px-6 py-4 flex flex-col gap-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:justify-between">
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Order Date</p>
-            <p className="text-lg">
-              <time dateTime={order.createdAt}>
-                {formatDateTime({ date: order.createdAt, format: 'MMMM dd, yyyy' })}
-              </time>
-            </p>
-          </div>
-
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Total</p>
-            {order.amount && (
-              <Price className="text-lg" amount={order.amount} currencyCode={currencyCode} />
-            )}
-          </div>
-
-          {order.status && (
-            <div className="grow max-w-1/3">
-              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Status</p>
-              <OrderStatus className="text-sm" status={order.status} />
-            </div>
-          )}
-        </div>
-
-        {summary.lines.length > 0 && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Items</h2>
-            <ul className="flex flex-col gap-6">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section>
+          <h2 className={sectionTitle}>Items</h2>
+          {summary.lines.length > 0 && (
+            <ul>
               {summary.lines.map((line) => (
-                <li key={line.key}>
+                <li className="border-b py-5 first:pt-0" key={line.key}>
                   <OrderLine line={line} currencyCode={currencyCode} />
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          )}
+        </section>
 
-        {summary.breakdown && (
+        <aside className="flex flex-col gap-8 bg-card p-6 lg:p-8">
           <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Summary</h2>
-            <OrderPriceSummary breakdown={summary.breakdown} currencyCode={currencyCode} />
+            <h2 className={sectionTitle}>Summary</h2>
+            {summary.breakdown ? (
+              <OrderPriceSummary breakdown={summary.breakdown} currencyCode={currencyCode} />
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <span>Total</span>
+                {order.amount && (
+                  <Price
+                    className="text-2xl font-medium"
+                    amount={order.amount}
+                    currencyCode={currencyCode}
+                  />
+                )}
+              </div>
+            )}
           </div>
-        )}
 
-        {order.shippingAddress && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Shipping Address</h2>
+          {order.shippingAddress && (
+            <div className="text-sm">
+              <h2 className={sectionTitle}>Shipping address</h2>
 
-            {/* @ts-expect-error - some kind of type hell */}
-            <AddressItem address={order.shippingAddress} hideActions />
-          </div>
-        )}
+              {/* @ts-expect-error - some kind of type hell */}
+              <AddressItem address={order.shippingAddress} hideActions />
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   )

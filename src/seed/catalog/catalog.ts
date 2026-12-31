@@ -121,12 +121,13 @@ export const CATALOG: CatalogProduct[] = [
     finishes: [
       { finish: 'cobalt', stock: 7 },
       { finish: 'cream', stock: 5 },
+      { finish: 'charcoal', stock: 6 },
     ],
     kind: 'finishes',
     priceCents: 3400,
     shape: 'bowl',
     slug: 'ramen-bowl',
-    summary: 'A deep 28 oz stoneware bowl for noodles and soups, in cobalt or cream.',
+    summary: 'A deep 28 oz stoneware bowl for noodles and soups, in cobalt, cream or charcoal.',
     title: 'Ramen Bowl',
   },
   {

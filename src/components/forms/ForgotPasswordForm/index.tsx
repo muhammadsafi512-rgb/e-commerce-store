@@ -51,15 +51,15 @@ export const ForgotPasswordForm: React.FC = () => {
     <Fragment>
       {!success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Forgot Password</h1>
-          <div className="prose dark:prose-invert mb-8">
+          <h1 className="mb-3 text-4xl font-light">Forgot Password</h1>
+          <div className="mb-8 text-muted-foreground">
             <p>Enter your email address and we will send you a link to choose a new password.</p>
           </div>
-          <form className="max-w-lg" onSubmit={handleSubmit(onSubmit)}>
-            <Message className="mb-8" error={error} />
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Message className="mb-6 mt-0" error={error} />
 
             <FormItem className="mb-8">
-              <Label htmlFor="email" className="mb-2">
+              <Label htmlFor="email">
                 Email address
               </Label>
               <Input
@@ -70,7 +70,7 @@ export const ForgotPasswordForm: React.FC = () => {
               {errors.email && <FormError message={errors.email.message} />}
             </FormItem>
 
-            <Button disabled={isSubmitting} type="submit" variant="default">
+            <Button className="h-13 w-full" disabled={isSubmitting} type="submit">
               {isSubmitting ? 'Sending' : 'Send reset link'}
             </Button>
           </form>
@@ -78,8 +78,8 @@ export const ForgotPasswordForm: React.FC = () => {
       )}
       {success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Request submitted</h1>
-          <div className="prose dark:prose-invert">
+          <h1 className="mb-3 text-4xl font-light">Request submitted</h1>
+          <div className="text-muted-foreground">
             <p>
               If an account exists for that address, we have sent it a link to reset the password.
               The link expires after one hour.
